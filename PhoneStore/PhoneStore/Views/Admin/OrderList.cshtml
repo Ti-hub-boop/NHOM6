@@ -1,0 +1,119 @@
+@model List<PhoneStore.Models.Order>
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Admin/OrderList.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">Danh sách đơn hàng</h3>
+        </div>
+
+        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+        <form method="get" asp-controller="Admin" asp-action="OrderList" class="row g-3 mb-4">
+            <div class="col-md-6">
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Tìm theo mã đơn, tên khách, số điện thoại" />
+            </div>
+            <div class="col-md-auto">
+                @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            </div>
+            <div class="col-md-auto">
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a asp-controller="Admin" asp-action="OrderList" class="btn btn-outline-secondary">Làm mới</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            @* Bảng dưới đây hiển thị dữ liệu theo hàng và cột. *@
+            <table class="table table-bordered table-hover align-middle">
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <thead class="table-light">
+                    @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                    <tr>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>ID</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Mã đơn</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Khách hàng</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>SĐT</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Địa chỉ</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Tổng tiền</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Thanh toán</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Trạng thái</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Ngày tạo</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th style="width: 130px;">Thao tác</th>
+                    </tr>
+                </thead>
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <tbody>
+                    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                    @if (Model.Any())
+                    {
+                        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+                        @foreach (var order in Model)
+                        {
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <tr>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.Id</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td><strong>@order.OrderCode</strong></td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.CustomerName</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.PhoneNumber</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.Address</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.TotalAmount.ToString("N0") VNĐ</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.PaymentStatus</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.Status</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>
+                                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                                    <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-info btn-sm text-white">
+                                        Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <tr>
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <td colspan="10" class="text-center">Chưa có đơn hàng nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

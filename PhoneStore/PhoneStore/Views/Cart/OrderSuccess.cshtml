@@ -1,0 +1,153 @@
+@model PhoneStore.Models.Order
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Cart/OrderSuccess.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+
+    // Dòng dưới nhận cấu hình thanh toán do CartController truyền sang để hiển thị QR sau khi đã có mã đơn.
+    var paymentSetting = ViewBag.PaymentSetting as PhoneStore.Models.PaymentSetting;
+
+    // Dòng dưới đổi mã kỹ thuật trong database thành tên dễ hiểu cho khách hàng.
+    var paymentDisplayName = Model.PaymentMethod switch
+    {
+        "CashOnDelivery" => "Tiền mặt khi nhận hàng",
+        "BankTransfer" => "Chuyển khoản ngân hàng",
+        "MoMo" => "Ví MoMo",
+        _ => Model.PaymentMethod
+    };
+
+    // Dòng dưới tạo nội dung thanh toán chính xác bằng tiền tố do admin cấu hình + mã đơn hàng vừa tạo.
+    var paymentNotePrefix = "THANHTOAN";
+    if (paymentSetting != null && !string.IsNullOrWhiteSpace(paymentSetting.TransferNotePrefix))
+    {
+        paymentNotePrefix = paymentSetting.TransferNotePrefix.Trim();
+    }
+    var paymentTransferNote = $"{paymentNotePrefix} {Model.OrderCode}";
+
+    // Hai biến dưới quyết định trang thành công cần hiển thị QR ngân hàng hay QR MoMo.
+    var showBankPayment = string.Equals(Model.PaymentMethod, "BankTransfer", StringComparison.OrdinalIgnoreCase);
+    var showMomoPayment = string.Equals(Model.PaymentMethod, "MoMo", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="store-stepper success-stepper mb-4">
+    <div class="store-step complete"><span>✓</span><b>Giỏ hàng</b></div>
+    <div class="store-step-line complete"></div>
+    <div class="store-step complete"><span>✓</span><b>Thanh toán</b></div>
+    <div class="store-step-line complete"></div>
+    <div class="store-step success"><span>✓</span><b>Hoàn tất</b></div>
+</div>
+
+<section class="order-success-card">
+    <div class="success-icon">✓</div>
+    <h1>Đặt hàng thành công!</h1>
+    <p>Cảm ơn bạn đã mua hàng tại PhoneStore. Đơn hàng đang chờ xác nhận và sẽ được xử lý sớm.</p>
+
+    <div class="success-code-box">
+        <span>Mã đơn hàng</span>
+        <b>@Model.OrderCode</b>
+    </div>
+
+    <div class="success-summary-card">
+        <div class="success-summary-head">
+            <h2>Tóm tắt đơn hàng</h2>
+            <span>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+
+        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+        @foreach (var item in Model.OrderItems)
+        {
+            <div class="success-order-item">
+                @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                <img src="@item.ProductImageUrl" alt="@item.ProductName" />
+                <div>
+                    <b>@item.ProductName</b>
+                    <span>@item.Quantity x @item.UnitPrice.ToString("N0")đ</span>
+                </div>
+                <strong>@((item.Quantity * item.UnitPrice).ToString("N0"))đ</strong>
+            </div>
+        }
+
+        <div class="cart-summary-divider"></div>
+        <div class="cart-summary-line">
+            <span>Thanh toán</span>
+            <b>@paymentDisplayName</b>
+        </div>
+        <div class="cart-summary-line">
+            <span>Giao đến</span>
+            <b class="text-end">@Model.Address</b>
+        </div>
+        <div class="cart-summary-total">
+            <span>Tổng</span>
+            <b>@Model.TotalAmount.ToString("N0")đ</b>
+        </div>
+    </div>
+
+    @if (showBankPayment)
+    {
+        <div class="success-payment-box">
+            <h2>Thanh toán chuyển khoản ngân hàng</h2>
+            <p>Vui lòng chuyển khoản đúng số tiền và ghi đúng nội dung để admin đối chiếu đơn hàng.</p>
+
+            @if (paymentSetting != null && !string.IsNullOrWhiteSpace(paymentSetting.BankQrImageUrl))
+            {
+                <img src="@paymentSetting.BankQrImageUrl" alt="QR chuyển khoản ngân hàng" class="success-payment-qr" />
+            }
+            else
+            {
+                <div class="payment-empty-qr">Admin chưa upload ảnh QR ngân hàng.</div>
+            }
+
+            <div class="payment-info-list success-payment-info">
+                <div><span>Ngân hàng</span><b>@(paymentSetting?.BankName ?? "Chưa cấu hình")</b></div>
+                <div><span>Số tài khoản</span><b>@(paymentSetting?.BankAccountNumber ?? "Chưa cấu hình")</b></div>
+                <div><span>Chủ tài khoản</span><b>@(paymentSetting?.BankAccountHolder ?? "Chưa cấu hình")</b></div>
+                <div><span>Nội dung CK</span><b>@paymentTransferNote</b></div>
+                <div><span>Số tiền</span><b>@Model.TotalAmount.ToString("N0")đ</b></div>
+            </div>
+        </div>
+    }
+
+    @if (showMomoPayment)
+    {
+        <div class="success-payment-box momo">
+            <h2>Thanh toán qua ví MoMo</h2>
+            <p>Vui lòng quét mã QR MoMo hoặc chuyển tiền đến số ví bên dưới.</p>
+
+            @if (paymentSetting != null && !string.IsNullOrWhiteSpace(paymentSetting.MomoQrImageUrl))
+            {
+                <img src="@paymentSetting.MomoQrImageUrl" alt="QR thanh toán MoMo" class="success-payment-qr" />
+            }
+            else
+            {
+                <div class="payment-empty-qr">Admin chưa upload ảnh QR MoMo.</div>
+            }
+
+            <div class="payment-info-list success-payment-info">
+                <div><span>Số MoMo</span><b>@(paymentSetting?.MomoPhoneNumber ?? "Chưa cấu hình")</b></div>
+                <div><span>Tên tài khoản</span><b>@(paymentSetting?.MomoAccountName ?? "Chưa cấu hình")</b></div>
+                <div><span>Nội dung</span><b>@paymentTransferNote</b></div>
+                <div><span>Số tiền</span><b>@Model.TotalAmount.ToString("N0")đ</b></div>
+            </div>
+        </div>
+    }
+
+    <div class="success-actions">
+        @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+            <a asp-controller="Account" asp-action="Dashboard" class="btn figma-btn-primary">Xem đơn hàng của tôi</a>
+        }
+        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+        <a asp-controller="Home" asp-action="Index" class="btn figma-btn-outline">Tiếp tục mua sắm</a>
+    </div>
+</section>

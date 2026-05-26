@@ -1,0 +1,215 @@
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Shared/_Layout.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PhoneStore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PhoneStore.styles.css" asp-append-version="true" />
+</head>
+<body class="store-body figma-store-body">
+    <div class="utility-topbar figma-utility-topbar">
+        <div class="container figma-container">
+            <div class="utility-topbar-inner figma-utility-inner">
+                <span>🚚 Miễn phí giao nhanh từ 300K</span>
+                <span class="utility-divider">|</span>
+                <a asp-controller="TradeIn" asp-action="Index" class="utility-link">♻️ Thu cũ lên đời trợ giá tốt</a>
+                <span class="utility-divider">|</span>
+                <span>🎧 Hỗ trợ kỹ thuật tận nơi</span>
+            </div>
+        </div>
+    </div>
+
+    <header class="store-header figma-header sticky-top">
+        <div class="container figma-container">
+            <div class="figma-header-main">
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a class="figma-brand text-decoration-none" asp-controller="Home" asp-action="Index">
+                    <span class="figma-brand-icon">📱</span>
+                    <span>PhoneStore</span>
+                </a>
+
+                @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                <form asp-controller="Home" asp-action="Index" method="get" class="figma-search-form">
+                    @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                    <input type="text"
+                           name="keyword"
+                           class="figma-search-input"
+                           placeholder="Tìm điện thoại, thương hiệu..."
+                           value="@(Context.Request.Query["keyword"])" />
+                    @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                    <button type="submit" class="figma-search-btn" aria-label="Tìm kiếm">🔎</button>
+                </form>
+
+                <div class="figma-header-actions">
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a href="tel:18006868" class="figma-action-link d-none d-lg-flex">
+                        <span class="figma-action-icon">☎️</span>
+                        <span>1800 6868</span>
+                    </a>
+
+                    <a asp-controller="Compare" asp-action="Index" class="figma-action-link d-none d-lg-flex">
+                        <span class="figma-action-icon">⚖️</span>
+                        <span>So sánh</span>
+                    </a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Wishlist" asp-action="Index" class="figma-action-link d-none d-lg-flex">
+                            <span class="figma-action-icon">♡</span>
+                            <span>Yêu thích</span>
+                        </a>
+                    }
+
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Cart" asp-action="Index" class="figma-action-link figma-cart-link">
+                        <span class="figma-action-icon">🛒</span>
+                        <span class="d-none d-md-inline">Giỏ hàng</span>
+                    </a>
+
+                    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                        <a asp-controller="Account" asp-action="Dashboard" class="figma-action-link">
+                            <span class="figma-action-icon">👤</span>
+                            <span class="d-none d-md-inline">@User.Identity.Name</span>
+                        </a>
+
+                        @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                        @if (User.IsInRole("Admin"))
+                        {
+                            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                            <a asp-controller="Admin" asp-action="Dashboard" class="btn figma-btn-primary btn-sm">Admin</a>
+                        }
+
+                        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                            <button type="submit" class="btn figma-btn-outline btn-sm">Đăng xuất</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                        <a asp-controller="Account" asp-action="Login" class="btn figma-btn-outline btn-sm">Đăng nhập</a>
+                        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                        <a asp-controller="Account" asp-action="Register" class="btn figma-btn-primary btn-sm">Đăng ký</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="figma-subnav-wrap">
+            <div class="container figma-container">
+                <nav class="figma-subnav">
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Index" asp-route-sort="newest">Mới về</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Index" asp-route-sort="price-desc">Cao cấp</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Index" asp-route-sort="price-asc">Giá tốt</a>
+                    @* Liên kết dưới đây điều hướng sang chức năng thu cũ lên đời. *@
+                    <a asp-controller="TradeIn" asp-action="Index">Thu cũ lên đời</a>
+                    @* Liên kết dưới đây lọc danh sách phụ kiện để khách mua kèm. *@
+                    <a asp-controller="Home" asp-action="Index" asp-route-keyword="Phụ kiện">Phụ kiện</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Blog" asp-action="Index">Tin công nghệ</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="container figma-container pt-3">
+            <div class="alert alert-success alert-dismissible fade show figma-alert" role="alert">
+                @TempData["SuccessMessage"]
+                @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
+    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="container figma-container pt-3">
+            <div class="alert alert-danger alert-dismissible fade show figma-alert" role="alert">
+                @TempData["ErrorMessage"]
+                @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer figma-footer">
+        <div class="container figma-container">
+            <div class="figma-footer-grid">
+                <div>
+                    <div class="figma-footer-brand">📱 PhoneStore</div>
+                    <p class="figma-footer-desc">Mua điện thoại chính hãng, giá tốt, bảo hành rõ ràng.</p>
+                    <div class="figma-socials">
+                        <span>f</span>
+                        <span>▶</span>
+                        <span>Z</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-title">Tổng đài</div>
+                    <div class="footer-text">Mua hàng: 1800 6868</div>
+                    <div class="footer-text">Kỹ thuật: 1800 9999</div>
+                    <div class="footer-text">Thứ 2 - Chủ nhật: 8:00 - 21:00</div>
+                </div>
+                <div>
+                    <div class="footer-title">Chính sách</div>
+                    <div class="footer-text">Bảo hành chính hãng</div>
+                    <div class="footer-text">Giao hàng toàn quốc</div>
+                    <div class="footer-text">Đổi trả trong 30 ngày</div>
+                </div>
+                <div>
+                    <div class="footer-title">Liên kết</div>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Index" class="footer-link">Trang chủ</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Blog" asp-action="Index" class="footer-link">Tin công nghệ</a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Privacy" class="footer-link">Privacy</a>
+                </div>
+            </div>
+            <div class="footer-bottom">&copy; 2026 - PhoneStore</div>
+        </div>
+    </footer>
+
+    @* Khối script dưới đây xử lý tương tác phía trình duyệt. *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* Khối script dưới đây xử lý tương tác phía trình duyệt. *@
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @* Khối script dưới đây xử lý tương tác phía trình duyệt. *@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

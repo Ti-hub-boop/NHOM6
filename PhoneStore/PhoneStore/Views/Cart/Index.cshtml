@@ -1,0 +1,169 @@
+@model PhoneStore.ViewModels.CartIndexViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Cart/Index.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="store-breadcrumb mb-3">
+    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+    <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a>
+    <span class="mx-2 text-muted">/</span>
+    <span class="fw-semibold">Giỏ hàng</span>
+</div>
+
+<div class="cart-page-head">
+    <div>
+        <span class="cart-kicker">PhoneStore Cart</span>
+        <h1>Giỏ hàng của bạn</h1>
+        <p>Kiểm tra sản phẩm, số lượng và tổng thanh toán trước khi đặt hàng.</p>
+    </div>
+</div>
+
+<div class="store-stepper mb-4">
+    <div class="store-step active"><span>1</span><b>Giỏ hàng</b></div>
+    <div class="store-step-line"></div>
+    <div class="store-step"><span>2</span><b>Thanh toán</b></div>
+    <div class="store-step-line"></div>
+    <div class="store-step"><span>3</span><b>Hoàn tất</b></div>
+</div>
+
+<div class="cart-mode-notice">
+    <b>Trang giỏ hàng</b> chỉ dùng để kiểm tra sản phẩm và số lượng. Khi bấm <strong>Tiến hành đặt hàng</strong>, hệ thống chuyển sang <b>trang thanh toán riêng</b> để nhập địa chỉ, chọn ngân hàng/MoMo và quét QR.
+</div>
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (Model.Items != null && Model.Items.Any())
+{
+    <div class="cart-layout">
+        <div class="cart-list-card">
+            <div class="cart-table-head">
+                <div>Sản phẩm</div>
+                <div>Đơn giá</div>
+                <div>Số lượng</div>
+                <div>Thành tiền</div>
+                <div></div>
+            </div>
+
+            @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+            @foreach (var item in Model.Items)
+            {
+                <div class="cart-row">
+                    <div class="cart-product-cell">
+                        @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                        <img src="@item.ProductImageUrl" alt="@item.ProductName" class="cart-product-img" />
+                        <div>
+                            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId" class="cart-product-title">@item.ProductName</a>
+                            <div class="cart-product-meta">
+                                <span>Mã: @item.ProductCode</span>
+                                <span>Kho: @item.Stock</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cart-price">
+                        @item.UnitPrice.ToString("N0")đ
+                        @if (item.IsBundleAccessory && item.OriginalUnitPrice > item.UnitPrice)
+                        {
+                            <div class="small text-muted text-decoration-line-through">@item.OriginalUnitPrice.ToString("N0")đ</div>
+                            <div class="small text-success fw-bold">Mua kèm -15%</div>
+                        }
+                    </div>
+
+                    <div>
+                        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="cart-qty-form">
+                            @Html.AntiForgeryToken()
+                            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.Stock" class="form-control cart-qty-input" />
+                            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                            <button type="submit" class="cart-update-btn">Cập nhật</button>
+                        </form>
+                    </div>
+
+                    <div class="cart-line-total">@item.LineTotal.ToString("N0")đ</div>
+
+                    <div class="cart-remove-cell">
+                        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            @Html.AntiForgeryToken()
+                            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                            <button type="submit" class="cart-remove-btn" title="Xóa">×</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="cart-side-wrap">
+            <div class="cart-summary-card">
+                <h2>Tóm tắt đơn hàng</h2>
+
+                <div class="cart-summary-line">
+                    <span>Tổng số lượng</span>
+                    <b>@Model.TotalQuantity</b>
+                </div>
+                <div class="cart-summary-line">
+                    <span>Tạm tính</span>
+                    <b>@Model.TotalAmount.ToString("N0")đ</b>
+                </div>
+                <div class="cart-summary-line">
+                    <span>Phí vận chuyển</span>
+                    <b class="free-badge">MIỄN PHÍ</b>
+                </div>
+                <div class="cart-summary-divider"></div>
+                <div class="cart-summary-total">
+                    <span>Tổng thanh toán</span>
+                    <b>@Model.TotalAmount.ToString("N0")đ</b>
+                </div>
+
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a asp-controller="Cart" asp-action="Checkout" class="btn figma-btn-primary cart-checkout-btn">Tiến hành đặt hàng</a>
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a asp-controller="Home" asp-action="Index" class="btn figma-btn-outline cart-more-btn">Mua thêm sản phẩm</a>
+
+                <div class="cart-trust-row">
+                    <div>🔒<span>Bảo mật</span></div>
+                    <div>🚚<span>Giao nhanh</span></div>
+                    <div>↩️<span>Đổi trả</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-bottom-actions">
+        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+        <a asp-controller="Home" asp-action="Index" class="cart-back-link">← Tiếp tục mua sắm</a>
+        <div class="cart-coupon-box">
+            <span>🏷️</span>
+            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+            <input type="text" placeholder="Nhập mã giảm giá" />
+            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+            <button type="button">Áp dụng</button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-cart-card">
+        <div class="empty-cart-icon">🛍️</div>
+        <h2>Giỏ hàng trống</h2>
+        <p>Hãy thêm sản phẩm vào giỏ để tiếp tục mua sắm.</p>
+        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+        <a asp-controller="Home" asp-action="Index" class="btn figma-btn-primary">Mua sắm ngay</a>
+    </div>
+}

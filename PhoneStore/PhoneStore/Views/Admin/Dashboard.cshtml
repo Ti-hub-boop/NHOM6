@@ -1,0 +1,160 @@
+@model List<PhoneStore.Models.Product>
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Admin/Dashboard.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Tổng sản phẩm</div>
+                <h2 class="mb-0">@ViewBag.TotalProducts</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Tổng danh mục</div>
+                <h2 class="mb-0">@ViewBag.TotalCategories</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Tổng đơn hàng</div>
+                <h2 class="mb-0">@ViewBag.TotalOrders</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Sắp hết / hết hàng</div>
+                <h2 class="mb-0">@ViewBag.TotalLowStock / @ViewBag.TotalOutOfStock</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Doanh thu hôm nay</div>
+                <h3 class="mb-0">@(((decimal)ViewBag.RevenueToday).ToString("N0")) VNĐ</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Doanh thu tuần</div>
+                <h3 class="mb-0">@(((decimal)ViewBag.RevenueWeek).ToString("N0")) VNĐ</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted mb-2">Doanh thu tháng</div>
+                <h3 class="mb-0">@(((decimal)ViewBag.RevenueMonth).ToString("N0")) VNĐ</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Sản phẩm mới nhất</h4>
+            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+            <a asp-controller="Admin" asp-action="ProductList" class="btn btn-primary btn-sm">
+                Xem tất cả
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            @* Bảng dưới đây hiển thị dữ liệu theo hàng và cột. *@
+            <table class="table table-bordered table-hover align-middle">
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <thead class="table-light">
+                    @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                    <tr>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>ID</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Ảnh</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Tên sản phẩm</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Hãng</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Giá</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Tồn kho</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Danh mục</th>
+                    </tr>
+                </thead>
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <tbody>
+                    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                    @if (Model.Any())
+                    {
+                        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+                        @foreach (var product in Model)
+                        {
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <tr>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@product.Id</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>
+                                    @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                                    <img src="@product.SafeImageUrl" alt="@product.Name" style="width: 70px; height: 70px; object-fit: cover;" />
+                                </td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@product.Name</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@product.Brand</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@product.Price.ToString("N0") VNĐ</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@product.Stock</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@product.Category?.Name</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <tr>
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <td colspan="7" class="text-center">Chưa có dữ liệu sản phẩm.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

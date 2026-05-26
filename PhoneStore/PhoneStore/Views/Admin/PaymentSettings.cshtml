@@ -1,0 +1,167 @@
+@model PhoneStore.ViewModels.PaymentSettingsViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Admin/PaymentSettings.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Cấu hình thanh toán";
+}
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="mb-4">Thông tin ngân hàng</h4>
+
+                @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                <form asp-controller="Admin" asp-action="PaymentSettings" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                    <input asp-for="Id" type="hidden" />
+                    @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                    <input asp-for="CurrentBankQrImageUrl" type="hidden" />
+                    @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                    <input asp-for="CurrentMomoQrImageUrl" type="hidden" />
+
+                    <div class="mb-3">
+                        <label asp-for="BankName" class="form-label">Tên ngân hàng</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="BankName" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BankAccountNumber" class="form-label">Số tài khoản</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="BankAccountNumber" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BankAccountHolder" class="form-label">Chủ tài khoản</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="BankAccountHolder" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TransferNotePrefix" class="form-label">Tiền tố nội dung chuyển khoản</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="TransferNotePrefix" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">QR ngân hàng hiện tại</label><br />
+                        @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentBankQrImageUrl))
+                        {
+                            @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                            <img src="@Model.CurrentBankQrImageUrl" alt="QR ngân hàng" style="width: 180px; height: 180px; object-fit: contain;" class="border rounded p-2 bg-white" />
+                        }
+                        else
+                        {
+                            <div class="text-muted">Chưa có ảnh QR ngân hàng.</div>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BankQrImageFile" class="form-label">Upload QR ngân hàng mới</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="BankQrImageFile" type="file" class="form-control" />
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <h4 class="mb-4">Thông tin MoMo</h4>
+
+                    <div class="mb-3">
+                        <label asp-for="MomoPhoneNumber" class="form-label">Số điện thoại MoMo</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="MomoPhoneNumber" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MomoAccountName" class="form-label">Tên tài khoản MoMo</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="MomoAccountName" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">QR MoMo hiện tại</label><br />
+                        @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentMomoQrImageUrl))
+                        {
+                            @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                            <img src="@Model.CurrentMomoQrImageUrl" alt="QR MoMo" style="width: 180px; height: 180px; object-fit: contain;" class="border rounded p-2 bg-white" />
+                        }
+                        else
+                        {
+                            <div class="text-muted">Chưa có ảnh QR MoMo.</div>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MomoQrImageFile" class="form-label">Upload QR MoMo mới</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="MomoQrImageFile" type="file" class="form-control" />
+                    </div>
+
+                    @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                    <button type="submit" class="btn btn-primary">
+                        Lưu cấu hình thanh toán
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="mb-4">Xem nhanh cấu hình hiện tại</h4>
+
+                <p><strong>Ngân hàng:</strong> @Model.BankName</p>
+                <p><strong>Số tài khoản:</strong> @Model.BankAccountNumber</p>
+                <p><strong>Chủ tài khoản:</strong> @Model.BankAccountHolder</p>
+                <p><strong>Tiền tố CK:</strong> @Model.TransferNotePrefix</p>
+
+                <hr />
+
+                <p><strong>MoMo:</strong> @Model.MomoPhoneNumber</p>
+                <p><strong>Tên MoMo:</strong> @Model.MomoAccountName</p>
+
+                <hr />
+
+                <div class="alert alert-info mb-0">
+                    Khi khách đặt hàng, bạn có thể dùng dữ liệu này để hiển thị:
+                    <br />
+                    - thông tin chuyển khoản
+                    <br />
+                    - mã QR ngân hàng
+                    <br />
+                    - mã QR MoMo
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

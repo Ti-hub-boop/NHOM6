@@ -1,0 +1,43 @@
+@model List<PhoneStore.Models.WishlistItem>
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Sản phẩm yêu thích</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Bạn chưa lưu sản phẩm yêu thích nào.</div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Xem sản phẩm</a>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var item in Model)
+            {
+                var p = item.Product;
+                if (p == null) { continue; }
+                <div class="col-md-3 col-sm-6">
+                    <div class="card h-100 shadow-sm border-0">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@p.Id" class="text-center p-3">
+                            <img src="@p.SafeImageUrl" alt="@p.Name" style="height:150px;object-fit:contain" class="img-fluid" />
+                        </a>
+                        <div class="card-body">
+                            <div class="small text-muted">@p.Brand</div>
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@p.Id" class="fw-bold text-decoration-none">@p.Name</a>
+                            <div class="text-danger fw-bold mt-2">@p.Price.ToString("N0")đ</div>
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <form asp-controller="Wishlist" asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Bỏ yêu thích</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

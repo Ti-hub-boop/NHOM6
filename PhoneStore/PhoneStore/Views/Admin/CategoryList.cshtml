@@ -1,0 +1,128 @@
+@model List<PhoneStore.Models.Category>
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Admin/CategoryList.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý danh mục";
+}
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">Danh sách danh mục</h3>
+            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+            <a asp-controller="Admin" asp-action="CreateCategory" class="btn btn-primary">
+                Thêm danh mục
+            </a>
+        </div>
+
+        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+        <form method="get" asp-controller="Admin" asp-action="CategoryList" class="row g-3 mb-4">
+            <div class="col-md-6">
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Tìm theo tên danh mục hoặc slug" />
+            </div>
+            <div class="col-md-auto">
+                @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            </div>
+            <div class="col-md-auto">
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a asp-controller="Admin" asp-action="CategoryList" class="btn btn-outline-secondary">Làm mới</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            @* Bảng dưới đây hiển thị dữ liệu theo hàng và cột. *@
+            <table class="table table-bordered table-hover align-middle">
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <thead class="table-light">
+                    @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                    <tr>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>ID</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Tên danh mục</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Slug</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Số sản phẩm</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th style="width: 220px;">Thao tác</th>
+                    </tr>
+                </thead>
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <tbody>
+                    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                    @if (Model.Any())
+                    {
+                        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+                        @foreach (var category in Model)
+                        {
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <tr>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@category.Id</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@category.Name</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@category.Slug</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@(category.Products?.Count ?? 0)</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>
+                                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                                    <a asp-controller="Admin" asp-action="EditCategory" asp-route-id="@category.Id" class="btn btn-warning btn-sm">
+                                        Sửa
+                                    </a>
+
+                                    @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                                    <form asp-controller="Admin" asp-action="DeleteCategory" asp-route-id="@category.Id" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa danh mục này không?');">
+                                        @Html.AntiForgeryToken()
+                                        @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <tr>
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <td colspan="5" class="text-center">Chưa có danh mục nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

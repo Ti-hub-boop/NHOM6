@@ -1,0 +1,324 @@
+@model PhoneStore.ViewModels.CheckoutViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Cart/Checkout.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="store-breadcrumb mb-3">
+    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+    <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a>
+    <span class="mx-2 text-muted">/</span>
+    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+    <a asp-controller="Cart" asp-action="Index" class="text-decoration-none text-muted">Giỏ hàng</a>
+    <span class="mx-2 text-muted">/</span>
+    <span class="fw-semibold">Thanh toán</span>
+</div>
+
+<div class="checkout-page-head">
+    <span class="cart-kicker">PhoneStore Checkout</span>
+    <h1>Thanh toán đơn hàng</h1>
+    <p>Điền thông tin giao hàng, chọn phương thức thanh toán và xác nhận đặt hàng.</p>
+</div>
+
+<div class="store-stepper mb-4">
+    <div class="store-step complete"><span>✓</span><b>Giỏ hàng</b></div>
+    <div class="store-step-line complete"></div>
+    <div class="store-step active"><span>2</span><b>Thanh toán</b></div>
+    <div class="store-step-line"></div>
+    <div class="store-step"><span>3</span><b>Hoàn tất</b></div>
+</div>
+
+<div class="checkout-layout">
+    <div class="checkout-form-card">
+        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+        <form asp-controller="Cart" asp-action="Checkout" method="post">
+            @Html.AntiForgeryToken()
+            @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <section class="checkout-section">
+                <h2>👤 Thông tin giao hàng</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="CustomerName" class="form-label">Họ tên</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="CustomerName" class="form-control figma-input" placeholder="Nhập họ tên" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label">Số điện thoại</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="PhoneNumber" class="form-control figma-input" placeholder="09xxxxxxxx" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Tỉnh / Thành phố</label>
+                        @* Danh sách chọn dưới đây giới hạn lựa chọn hợp lệ cho người dùng. *@
+                        <select class="form-select figma-input" name="Province">
+                            <option>TP. Hồ Chí Minh</option>
+                            <option>Hà Nội</option>
+                            <option>Đà Nẵng</option>
+                            <option>Cần Thơ</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Quận / Huyện</label>
+                        @* Danh sách chọn dưới đây giới hạn lựa chọn hợp lệ cho người dùng. *@
+                        <select class="form-select figma-input" name="District">
+                            <option>Quận 1</option>
+                            <option>Quận 3</option>
+                            <option>Hà Đông</option>
+                            <option>Thanh Xuân</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Phường / Xã</label>
+                        @* Danh sách chọn dưới đây giới hạn lựa chọn hợp lệ cho người dùng. *@
+                        <select class="form-select figma-input" name="Ward">
+                            <option>Phường trung tâm</option>
+                            <option>Phường gần nhất</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label">Địa chỉ chi tiết</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="Address" class="form-control figma-input" placeholder="Số nhà, tên đường, ghi chú nhận hàng..." />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="checkout-section">
+                <h2>🚚 Phương thức vận chuyển</h2>
+                <div class="shipping-card active">
+                    <div>
+                        <b>Giao hàng tiêu chuẩn</b>
+                        <span>2 - 3 ngày</span>
+                    </div>
+                    <strong>Miễn phí</strong>
+                </div>
+                <div class="shipping-card">
+                    <div>
+                        <b>Giao hàng nhanh 2H</b>
+                        <span>Nhận trong hôm nay</span>
+                    </div>
+                    <strong>29.000đ</strong>
+                </div>
+            </section>
+
+            <section class="checkout-section">
+                <h2>💳 Phương thức thanh toán</h2>
+                <div class="payment-grid">
+                    <label class="payment-card">
+                        @* Radio này cho phép khách chọn thanh toán tiền mặt khi nhận hàng. *@
+                        <input asp-for="PaymentMethod" type="radio" value="CashOnDelivery" />
+                        <span>💵</span>
+                        <b>Tiền mặt khi nhận hàng</b>
+                        <small>COD</small>
+                    </label>
+                    <label class="payment-card">
+                        @* Radio này cho phép khách chọn chuyển khoản ngân hàng; JS bên dưới sẽ mở panel QR ngân hàng tương ứng. *@
+                        <input asp-for="PaymentMethod" type="radio" value="BankTransfer" />
+                        <span>🏦</span>
+                        <b>Chuyển khoản ngân hàng</b>
+                        <small>Hiển thị mã QR ngân hàng</small>
+                    </label>
+                    <label class="payment-card">
+                        @* Radio này cho phép khách chọn ví MoMo; JS bên dưới sẽ mở panel QR MoMo tương ứng. *@
+                        <input asp-for="PaymentMethod" type="radio" value="MoMo" />
+                        <span>🟣</span>
+                        <b>Ví MoMo</b>
+                        <small>Hiển thị mã QR MoMo</small>
+                    </label>
+                    <label class="payment-card payment-card-disabled">
+                        @* VNPay chưa có cổng thanh toán thật trong source nên khóa lại để tránh khách chọn nhưng không có chức năng xử lý. *@
+                        <input asp-for="PaymentMethod" type="radio" value="VNPay" disabled />
+                        <span>🔵</span>
+                        <b>VNPay</b>
+                        <small>Chưa tích hợp trong bản demo</small>
+                    </label>
+                </div>
+
+                <div class="checkout-payment-instructions">
+                    <div class="payment-instruction-panel" data-payment-panel="CashOnDelivery">
+                        <div class="payment-instruction-text">
+                            <b>Thanh toán khi nhận hàng</b>
+                            <span>Khách hàng kiểm tra hàng và thanh toán trực tiếp cho nhân viên giao hàng.</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-instruction-panel" data-payment-panel="BankTransfer">
+                        <div class="payment-instruction-head">
+                            <div>
+                                <b>Thông tin chuyển khoản ngân hàng</b>
+                                <span>Quét QR hoặc chuyển khoản theo thông tin bên dưới.</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.BankQrImageUrl))
+                        {
+                            <img src="@Model.BankQrImageUrl" alt="QR chuyển khoản ngân hàng" class="payment-qr-image" />
+                        }
+                        else
+                        {
+                            <div class="payment-empty-qr">Admin chưa upload ảnh QR ngân hàng.</div>
+                        }
+
+                        <div class="payment-info-list">
+                            <div><span>Ngân hàng</span><b>@(!string.IsNullOrWhiteSpace(Model.BankName) ? Model.BankName : "Chưa cấu hình")</b></div>
+                            <div><span>Số tài khoản</span><b>@(!string.IsNullOrWhiteSpace(Model.BankAccountNumber) ? Model.BankAccountNumber : "Chưa cấu hình")</b></div>
+                            <div><span>Chủ tài khoản</span><b>@(!string.IsNullOrWhiteSpace(Model.BankAccountHolder) ? Model.BankAccountHolder : "Chưa cấu hình")</b></div>
+                            <div><span>Nội dung CK</span><b>@(Model.TransferNotePrefix) + mã đơn hàng</b></div>
+                        </div>
+
+                        <p class="payment-note-warning">Sau khi bấm xác nhận đặt hàng, hệ thống sẽ tạo mã đơn. Khách chuyển khoản với nội dung gồm tiền tố trên và mã đơn để admin dễ đối chiếu.</p>
+                    </div>
+
+                    <div class="payment-instruction-panel" data-payment-panel="MoMo">
+                        <div class="payment-instruction-head">
+                            <div>
+                                <b>Thông tin thanh toán MoMo</b>
+                                <span>Quét mã QR MoMo hoặc chuyển tiền đến số ví bên dưới.</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.MomoQrImageUrl))
+                        {
+                            <img src="@Model.MomoQrImageUrl" alt="QR thanh toán MoMo" class="payment-qr-image" />
+                        }
+                        else
+                        {
+                            <div class="payment-empty-qr">Admin chưa upload ảnh QR MoMo.</div>
+                        }
+
+                        <div class="payment-info-list">
+                            <div><span>Số MoMo</span><b>@(!string.IsNullOrWhiteSpace(Model.MomoPhoneNumber) ? Model.MomoPhoneNumber : "Chưa cấu hình")</b></div>
+                            <div><span>Tên tài khoản</span><b>@(!string.IsNullOrWhiteSpace(Model.MomoAccountName) ? Model.MomoAccountName : "Chưa cấu hình")</b></div>
+                            <div><span>Nội dung</span><b>@(Model.TransferNotePrefix) + mã đơn hàng</b></div>
+                        </div>
+
+                        <p class="payment-note-warning">Sau khi đặt hàng thành công, trang hoàn tất sẽ hiển thị lại mã QR và nội dung thanh toán chính xác theo mã đơn.</p>
+                    </div>
+                </div>
+
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+            </section>
+
+            <section class="checkout-section mb-0">
+                <h2>📝 Ghi chú</h2>
+                <textarea asp-for="Note" class="form-control figma-input" rows="4" placeholder="Ghi chú thêm cho đơn hàng nếu cần"></textarea>
+            </section>
+
+            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+            <button type="submit" class="btn figma-btn-primary checkout-submit-btn">Xác nhận đặt hàng</button>
+            <p class="checkout-footnote">Bằng cách đặt hàng, bạn đồng ý với điều khoản sử dụng của PhoneStore.</p>
+        </form>
+    </div>
+
+    <aside class="checkout-review-card">
+        <div class="checkout-review-head">
+            <h2>Đơn hàng của bạn</h2>
+            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+            <a asp-controller="Cart" asp-action="Index">Chỉnh sửa</a>
+        </div>
+
+        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+        @foreach (var item in Model.Items)
+        {
+            <div class="checkout-item">
+                @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                <img src="@item.ProductImageUrl" alt="@item.ProductName" />
+                <div>
+                    <b>@item.ProductName</b>
+                    <span>Mã @item.ProductCode · SL @item.Quantity</span>
+                </div>
+                <strong>@item.LineTotal.ToString("N0")đ</strong>
+            </div>
+        }
+
+        <div class="cart-summary-divider"></div>
+
+        <div class="cart-summary-line">
+            <span>Tạm tính</span>
+            <b>@Model.TotalAmount.ToString("N0")đ</b>
+        </div>
+        <div class="cart-summary-line">
+            <span>Vận chuyển</span>
+            <b class="free-badge">Miễn phí</b>
+        </div>
+        <div class="cart-summary-line">
+            <span>Voucher</span>
+            <b class="text-danger">0đ</b>
+        </div>
+        <div class="cart-summary-total">
+            <span>Tổng thanh toán</span>
+            <b>@Model.TotalAmount.ToString("N0")đ</b>
+        </div>
+
+        <div class="checkout-trust-badges">
+            <span>🔒 SSL</span>
+            <span>✓ Chính hãng</span>
+            <span>💳 Bảo mật</span>
+        </div>
+
+        <div class="payment-logo-row">
+            <span>VISA</span>
+            <span>MC</span>
+            <span>MoMo</span>
+            <span>VNPay</span>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Script này xử lý lỗi cũ: khách chọn ngân hàng/MoMo nhưng không có khối QR nào xuất hiện.
+        // Khi radio PaymentMethod đổi, script sẽ bật đúng panel hướng dẫn thanh toán tương ứng.
+        document.addEventListener('DOMContentLoaded', function () {
+            const radios = document.querySelectorAll('input[name="PaymentMethod"]');
+            const panels = document.querySelectorAll('[data-payment-panel]');
+            const cards = document.querySelectorAll('.payment-card');
+
+            function showPaymentPanel() {
+                const selected = document.querySelector('input[name="PaymentMethod"]:checked')?.value || 'CashOnDelivery';
+
+                panels.forEach(function (panel) {
+                    panel.classList.toggle('active', panel.dataset.paymentPanel === selected);
+                });
+
+                cards.forEach(function (card) {
+                    const input = card.querySelector('input[name="PaymentMethod"]');
+                    card.classList.toggle('active', input && input.checked && !input.disabled);
+                });
+            }
+
+            radios.forEach(function (radio) {
+                radio.addEventListener('change', showPaymentPanel);
+            });
+
+            showPaymentPanel();
+        });
+    </script>
+}

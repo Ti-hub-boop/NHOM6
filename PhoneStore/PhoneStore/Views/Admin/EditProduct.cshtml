@@ -1,0 +1,198 @@
+@model PhoneStore.ViewModels.ProductEditViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Admin/EditProduct.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Sửa sản phẩm";
+}
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+        <form asp-controller="Admin" asp-action="EditProduct" method="post" enctype="multipart/form-data">
+            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+            <input asp-for="Id" type="hidden" />
+            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+            <input asp-for="CurrentImageUrl" type="hidden" />
+
+            @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="ProductCode" class="form-label">Mã sản phẩm</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="ProductCode" class="form-control" />
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="ProductCode" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Tên sản phẩm</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="Name" class="form-control" />
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Brand" class="form-label">Hãng</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="Brand" class="form-control" />
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="Brand" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label">Giá</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="Price" class="form-control" />
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Stock" class="form-label">Tồn kho</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="Stock" class="form-control" />
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="Stock" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CategoryId" class="form-label">Danh mục</label>
+                @* Danh sách chọn dưới đây giới hạn lựa chọn hợp lệ cho người dùng. *@
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="OriginalPrice" class="form-label">Giá gốc</label>
+                    <input asp-for="OriginalPrice" class="form-control" />
+                    <span asp-validation-for="OriginalPrice" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Ram" class="form-label">RAM</label>
+                    <input asp-for="Ram" class="form-control" placeholder="8GB" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Storage" class="form-label">Bộ nhớ</label>
+                    <input asp-for="Storage" class="form-control" placeholder="128GB" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Color" class="form-label">Màu sắc</label>
+                    <input asp-for="Color" class="form-control" placeholder="Đen" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Screen" class="form-label">Màn hình</label>
+                    <input asp-for="Screen" class="form-control" placeholder="6.7 inch OLED" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Camera" class="form-label">Camera</label>
+                    <input asp-for="Camera" class="form-control" placeholder="Camera chính 48MP" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Battery" class="form-label">Pin / sạc</label>
+                    <input asp-for="Battery" class="form-control" placeholder="5000mAh, sạc nhanh" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Chip" class="form-label">Chip</label>
+                    <input asp-for="Chip" class="form-control" placeholder="A17 Pro / Snapdragon" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="OperatingSystem" class="form-label">Hệ điều hành</label>
+                    <input asp-for="OperatingSystem" class="form-control" placeholder="iOS / Android" />
+                </div>
+                <div class="col-md-3 form-check ms-2">
+                    <input asp-for="IsFeatured" class="form-check-input" />
+                    <label asp-for="IsFeatured" class="form-check-label">Sản phẩm nổi bật</label>
+                </div>
+                <div class="col-md-3 form-check ms-2">
+                    <input asp-for="IsFlashSale" class="form-check-input" />
+                    <label asp-for="IsFlashSale" class="form-check-label">Flash sale</label>
+                </div>
+            </div>
+
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ảnh đại diện hiện tại</label><br />
+                @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                <img src='@(string.IsNullOrWhiteSpace(Model.CurrentImageUrl) ? "/images/no-image.svg" : Model.CurrentImageUrl)' alt="Ảnh đại diện" style="width: 150px; height: 150px; object-fit: cover;" class="border rounded" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImageFile" class="form-label">Đổi ảnh đại diện mới</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Ảnh chi tiết hiện tại</label>
+                @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                @if (Model.CurrentDetailImageUrls.Any())
+                {
+                    <div class="row g-3 mt-1">
+                        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+                        @foreach (var imageUrl in Model.CurrentDetailImageUrls)
+                        {
+                            <div class="col-md-3 col-6">
+                                @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                                <img src="@imageUrl" alt="Ảnh chi tiết" class="img-fluid border rounded" style="height: 120px; width: 100%; object-fit: cover;" />
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted">Chưa có ảnh chi tiết.</div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DetailImageFiles" class="form-label">Thêm ảnh chi tiết mới</label>
+                @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                <input asp-for="DetailImageFiles" type="file" class="form-control" accept="image/*" multiple />
+                <div class="form-text">Ảnh mới sẽ được thêm vào danh sách ảnh chi tiết hiện tại.</div>
+            </div>
+
+            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+            <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+    <partial name="_ValidationScriptsPartial" />
+}

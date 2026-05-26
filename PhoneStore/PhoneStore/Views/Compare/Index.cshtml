@@ -1,0 +1,58 @@
+@model List<PhoneStore.Models.Product>
+@{
+    ViewData["Title"] = "So sánh sản phẩm";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 mb-1">So sánh sản phẩm</h1>
+            <p class="text-muted mb-0">Bạn có thể so sánh tối đa 3 sản phẩm.</p>
+        </div>
+        <form asp-controller="Compare" asp-action="Clear" method="post">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa tất cả</button>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Chưa có sản phẩm nào trong danh sách so sánh.</div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Chọn sản phẩm</a>
+    }
+    else
+    {
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table table-bordered align-middle mb-0">
+                <tbody>
+                    <tr>
+                        <th style="width:180px">Sản phẩm</th>
+                        @foreach (var p in Model)
+                        {
+                            <td class="text-center">
+                                <img src="@p.SafeImageUrl" alt="@p.Name" style="width:120px;height:120px;object-fit:contain" />
+                                <div class="fw-bold mt-2">@p.Name</div>
+                                <form asp-controller="Compare" asp-action="Remove" method="post" class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@p.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Bỏ so sánh</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                    <tr><th>Giá</th>@foreach (var p in Model){<td>@p.Price.ToString("N0")đ</td>}</tr>
+                    <tr><th>Hãng</th>@foreach (var p in Model){<td>@p.Brand</td>}</tr>
+                    <tr><th>RAM</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Ram) ? "Đang cập nhật" : p.Ram)</td>}</tr>
+                    <tr><th>Bộ nhớ</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Storage) ? "Đang cập nhật" : p.Storage)</td>}</tr>
+                    <tr><th>Màu</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Color) ? "Đang cập nhật" : p.Color)</td>}</tr>
+                    <tr><th>Màn hình</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Screen) ? "Đang cập nhật" : p.Screen)</td>}</tr>
+                    <tr><th>Camera</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Camera) ? "Đang cập nhật" : p.Camera)</td>}</tr>
+                    <tr><th>Pin</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Battery) ? "Đang cập nhật" : p.Battery)</td>}</tr>
+                    <tr><th>Chip</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.Chip) ? "Đang cập nhật" : p.Chip)</td>}</tr>
+                    <tr><th>Hệ điều hành</th>@foreach (var p in Model){<td>@(string.IsNullOrWhiteSpace(p.OperatingSystem) ? "Đang cập nhật" : p.OperatingSystem)</td>}</tr>
+                    <tr><th>Tồn kho</th>@foreach (var p in Model){<td>@(p.Stock > 0 ? $"Còn {p.Stock}" : "Hết hàng")</td>}</tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

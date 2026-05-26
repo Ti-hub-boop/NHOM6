@@ -1,0 +1,455 @@
+@model PhoneStore.ViewModels.UserDashboardViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Account/Dashboard.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    ViewData["Title"] = "Tài khoản";
+}
+
+<style>
+    .dashboard-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .dashboard-hero {
+        background: linear-gradient(135deg, #0b1739 0%, #1d4ed8 55%, #38bdf8 100%);
+        border-radius: 28px;
+        padding: 2rem;
+        color: #fff;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .dashboard-hero-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    .dashboard-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .dashboard-title {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        line-height: 1.08;
+        font-weight: 900;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.03em;
+    }
+
+    .dashboard-desc {
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 1.02rem;
+        line-height: 1.75;
+        margin-bottom: 0;
+    }
+
+    .dashboard-hero-card {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 22px;
+        padding: 1.2rem;
+    }
+
+    .dashboard-hero-card-title {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 0.4rem;
+        font-weight: 700;
+    }
+
+    .dashboard-hero-card-value {
+        font-size: 1.8rem;
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 1.5rem;
+    }
+
+    .dashboard-box {
+        background: #fff;
+        border-radius: 28px;
+        padding: 1.5rem;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
+    }
+
+    .dashboard-section-title {
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: #111827;
+        margin-bottom: 1rem;
+    }
+
+    .profile-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .profile-item {
+        border: 1px solid #e8edf4;
+        border-radius: 20px;
+        padding: 1rem;
+        background: #f8fafc;
+    }
+
+    .profile-label {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: #6b7280;
+        margin-bottom: 0.35rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .profile-value {
+        color: #111827;
+        font-weight: 800;
+        word-break: break-word;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: #111827;
+        color: #fff;
+        font-size: 0.84rem;
+        font-weight: 900;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-card {
+        border-radius: 22px;
+        padding: 1.2rem;
+        background: #fff;
+        border: 1px solid #eceff3;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+        color: #111827;
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    .dashboard-note {
+        padding: 1rem 1.1rem;
+        border-radius: 20px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        font-weight: 700;
+    }
+
+    .order-table-wrap {
+        overflow-x: auto;
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 720px;
+    }
+
+        .order-table thead th {
+            background: #f8fafc;
+            color: #111827;
+            font-size: 0.9rem;
+            font-weight: 900;
+            padding: 0.95rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+
+        .order-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid #eef2f7;
+            vertical-align: middle;
+            font-weight: 600;
+            color: #374151;
+        }
+
+    .order-code {
+        color: #111827;
+        font-weight: 900;
+    }
+
+    .status-badge,
+    .payment-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.42rem 0.72rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .status-badge {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    .payment-badge {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+    }
+
+        .payment-badge.unpaid {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #c2410c;
+        }
+
+    .empty-order {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #6b7280;
+        font-weight: 700;
+    }
+
+    .dashboard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+        .dashboard-actions .btn {
+            min-height: 48px;
+            border-radius: 16px;
+            font-weight: 800;
+        }
+
+    @@media (max-width: 991.98px) {
+        .dashboard-hero-grid,
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .dashboard-hero,
+        .dashboard-box,
+        .stat-card,
+        .profile-item {
+            border-radius: 20px;
+        }
+
+        .dashboard-hero,
+        .dashboard-box {
+            padding: 1.25rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-shell">
+    <div class="store-breadcrumb">
+        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+        <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="fw-semibold">Tài khoản</span>
+    </div>
+
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-grid">
+            <div>
+                <span class="dashboard-badge">PhoneStore Dashboard</span>
+                <h1 class="dashboard-title">Xin chào, @Model.FullName</h1>
+                <p class="dashboard-desc">
+                    Đây là trang tổng quan tài khoản của bạn. Bạn có thể theo dõi đơn hàng,
+                    xem thông tin cá nhân và quản lý trạng thái mua sắm tại PhoneStore.
+                </p>
+            </div>
+
+            <div class="d-grid gap-3">
+                <div class="dashboard-hero-card">
+                    <div class="dashboard-hero-card-title">Vai trò tài khoản</div>
+                    <div class="dashboard-hero-card-value">@Model.Role</div>
+                </div>
+                <div class="dashboard-hero-card">
+                    <div class="dashboard-hero-card-title">Tổng chi tiêu đã thanh toán</div>
+                    <div class="dashboard-hero-card-value">@Model.TotalSpent.ToString("N0")đ</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-box">
+            <h2 class="dashboard-section-title">Thông tin tài khoản</h2>
+
+            <div class="profile-list">
+                <div class="profile-item">
+                    <div class="profile-label">Họ tên</div>
+                    <div class="profile-value">@Model.FullName</div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="profile-label">Email</div>
+                    <div class="profile-value">@Model.Email</div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="profile-label">Số điện thoại</div>
+                    <div class="profile-value">@Model.PhoneNumber</div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="profile-label">Địa chỉ</div>
+                    <div class="profile-value">@Model.Address</div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="profile-label">Vai trò</div>
+                    <div class="profile-value">
+                        <span class="role-badge">@Model.Role</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-actions">
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a asp-controller="Home" asp-action="Index" class="btn btn-dark">Tiếp tục mua sắm</a>
+                @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                @if (string.Equals(Model.Role, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-dark">Vào trang Admin</a>
+                }
+            </div>
+        </div>
+
+        <div class="dashboard-box">
+            <h2 class="dashboard-section-title">Thống kê nhanh</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Tổng đơn hàng</div>
+                    <div class="stat-value">@Model.TotalOrders</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Tổng chi tiêu</div>
+                    <div class="stat-value">@Model.TotalSpent.ToString("N0")</div>
+                </div>
+            </div>
+
+            <div class="dashboard-note">
+                Tài khoản của bạn đã được liên kết với hệ thống đơn hàng. Các đơn thanh toán thành công sẽ được cộng vào tổng chi tiêu.
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-box">
+        <h2 class="dashboard-section-title">Đơn hàng gần đây</h2>
+
+        <div class="order-table-wrap">
+            @* Bảng dưới đây hiển thị dữ liệu theo hàng và cột. *@
+            <table class="order-table">
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <thead>
+                    @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                    <tr>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Mã đơn</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Ngày tạo</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Trạng thái</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th>Thanh toán</th>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <th class="text-end">Tổng tiền</th>
+                    </tr>
+                </thead>
+                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                <tbody>
+                    @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                    @if (Model.RecentOrders != null && Model.RecentOrders.Any())
+                    {
+                        @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            var paymentClass = string.Equals(order.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase)
+                            ? "payment-badge"
+                            : "payment-badge unpaid";
+
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <tr>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td class="order-code">@order.OrderCode</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>
+                                    <span class="status-badge">@order.Status</span>
+                                </td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td>
+                                    <span class="@paymentClass">@order.PaymentStatus</span>
+                                </td>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <td class="text-end fw-bold">@order.TotalAmount.ToString("N0")đ</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <tr>
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <td colspan="5" class="empty-order">Chưa có đơn hàng nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,429 @@
+@model PhoneStore.Models.Product
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Home/Details.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : Hiển thị chi tiết sản phẩm theo bố cục bán hàng đầy đủ: ảnh, giá, khuyến mãi, thông số, thu cũ lên đời và mua kèm phụ kiện.
+   Cách hoạt động  : Controller truyền Product, sản phẩm liên quan, tin tức và phụ kiện mua kèm sang View; Razor render giao diện và các form gửi về CartController/TradeInController.
+   ========================================================= *@
+
+@using PhoneStore.Models
+
+@functions {
+    decimal GetOldPrice(decimal currentPrice)
+    {
+        return Math.Ceiling((currentPrice * 1.12m) / 1000m) * 1000m;
+    }
+
+    int GetDiscountPercent(decimal currentPrice)
+    {
+        var oldPrice = GetOldPrice(currentPrice);
+        return oldPrice <= 0 ? 0 : (int)Math.Round((oldPrice - currentPrice) / oldPrice * 100m);
+    }
+
+    string FormatOptionText(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        value = value.Trim();
+        return value.ToUpperInvariant() switch
+        {
+            "DEN" or "ĐEN" => "Đen",
+            "TRANG" or "TRẮNG" => "Trắng",
+            "DO" or "ĐỎ" => "Đỏ",
+            "VANG" or "VÀNG" => "Vàng",
+            "XANH" => "Xanh",
+            "TIM" or "TÍM" => "Tím",
+            "HONG" or "HỒNG" => "Hồng",
+            "BAC" or "BẠC" => "Bạc",
+            _ => value
+        };
+    }
+
+    List<string> SplitVariantOptions(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return new List<string>();
+
+        return value
+            .Replace("，", ",")
+            .Replace(";", ",")
+            .Replace("/", ",")
+            .Replace("|", ",")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    string GetColorDot(string value)
+    {
+        var color = (value ?? string.Empty).Trim().ToUpperInvariant();
+        return color switch
+        {
+            "DEN" or "ĐEN" => "#111827",
+            "TRANG" or "TRẮNG" => "#ffffff",
+            "DO" or "ĐỎ" => "#ef4444",
+            "VANG" or "VÀNG" => "#facc15",
+            "XANH" => "#2563eb",
+            "TIM" or "TÍM" => "#8b5cf6",
+            "HONG" or "HỒNG" => "#fb7185",
+            "BAC" or "BẠC" => "#e5e7eb",
+            _ => "#cbd5e1"
+        };
+    }
+}
+
+@{
+    ViewData["Title"] = Model.Name;
+    var oldPrice = GetOldPrice(Model.Price);
+    var discount = GetDiscountPercent(Model.Price);
+    var galleryImages = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        galleryImages.Add(Model.SafeImageUrl);
+    }
+
+    if (Model.ProductImages != null)
+    {
+        galleryImages.AddRange(Model.ProductImages
+            .OrderBy(x => x.DisplayOrder)
+            .Select(x => x.ImageUrl)
+            .Where(x => !string.IsNullOrWhiteSpace(x)));
+    }
+
+    galleryImages = galleryImages.Distinct().Take(6).ToList();
+
+    if (!galleryImages.Any())
+    {
+        galleryImages.Add("/images/no-image.svg");
+    }
+
+    var storageOptions = SplitVariantOptions(Model.Storage);
+    var colorOptions = SplitVariantOptions(Model.Color);
+
+    var relatedProducts = ViewBag.RelatedProducts as List<Product> ?? new List<Product>();
+    var latestPosts = ViewBag.LatestPosts as List<BlogPost> ?? new List<BlogPost>();
+    var accessoryProducts = ViewBag.AccessoryProducts as List<Product> ?? new List<Product>();
+    var stockLabel = Model.Stock > 0 ? "Còn hàng" : "Hết hàng";
+    var descriptionText = string.IsNullOrWhiteSpace(Model.Description)
+        ? "Sản phẩm chính hãng, bảo hành rõ ràng, phù hợp nhu cầu học tập, làm việc, giải trí và sử dụng hằng ngày."
+        : Model.Description;
+}
+
+<div class="store-breadcrumb mb-3 product-breadcrumb">
+    <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a>
+    <span class="mx-2 text-muted">/</span>
+    <span class="text-muted">@(Model.Category?.Name ?? "Điện thoại")</span>
+    <span class="mx-2 text-muted">/</span>
+    <span class="fw-semibold">@Model.Name</span>
+</div>
+
+<section class="tgdd-detail-page">
+    <div class="tgdd-detail-title-row">
+        <div>
+            <h1>@Model.Name</h1>
+            <div class="tgdd-rating-line">
+                <span class="stars">★★★★★</span>
+                <b>4.8</b>
+                <span>128 đánh giá</span>
+                <span class="dot">•</span>
+                <span>Mã: @Model.ProductCode</span>
+            </div>
+        </div>
+        <div class="tgdd-stock-chip @(Model.Stock > 0 ? "available" : "soldout")">@stockLabel</div>
+    </div>
+
+    <div class="tgdd-quick-tabs">
+        <a href="#dac-diem">ĐẶC ĐIỂM NỔI BẬT</a>
+        <a href="#thong-so">THÔNG SỐ KỸ THUẬT</a>
+        <a href="#mua-kem">MUA KÈM PHỤ KIỆN</a>
+        <a href="#thu-cu">THU CŨ ĐỔI MỚI</a>
+        <a href="#danh-gia">BÀI VIẾT ĐÁNH GIÁ</a>
+    </div>
+
+    <div class="tgdd-product-main-grid">
+        <div class="tgdd-gallery-card">
+            <div class="tgdd-gallery-main">
+                <span class="tgdd-installment-badge">Trả góp 0%</span>
+                <img id="mainProductImage" src="@galleryImages.First()" alt="@Model.Name" />
+            </div>
+
+            <div class="tgdd-thumb-list">
+                @foreach (var image in galleryImages)
+                {
+                    <button type="button" class="tgdd-thumb-item @(image == galleryImages.First() ? "active" : "")" data-image="@image">
+                        <img src="@image" alt="@Model.Name" />
+                    </button>
+                }
+            </div>
+
+            <div class="tgdd-gallery-services">
+                <div><span>🚚</span><b>Giao nhanh 2H</b><small>Miễn phí từ 300K</small></div>
+                <div><span>🛡️</span><b>Bảo hành chính hãng</b><small>12 tháng</small></div>
+                <div><span>↩️</span><b>Đổi trả 30 ngày</b><small>Hỗ trợ tận nơi</small></div>
+            </div>
+        </div>
+
+        <aside class="tgdd-buy-card">
+            <div class="tgdd-version-box">
+                <span>Chọn phiên bản</span>
+                <div class="tgdd-option-grid">
+                    @if (storageOptions.Any())
+                    {
+                        for (var i = 0; i < storageOptions.Count; i++)
+                        {
+                            <button type="button" class="@(i == 0 ? "active" : "")">@FormatOptionText(storageOptions[i])</button>
+                        }
+                    }
+                    else
+                    {
+                        <button type="button" class="active">Bản tiêu chuẩn</button>
+                    }
+                </div>
+            </div>
+
+            @if (colorOptions.Any())
+            {
+                <div class="tgdd-color-box">
+                    <span>Màu sắc</span>
+                    <div class="tgdd-color-grid">
+                        @for (var i = 0; i < colorOptions.Count; i++)
+                        {
+                            var colorName = FormatOptionText(colorOptions[i]);
+                            <button type="button" class="@(i == 0 ? "active" : "")" data-option-color="@colorName">
+                                <i style="background:@GetColorDot(colorOptions[i])"></i>@colorName
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="tgdd-price-zone">
+                <div class="tgdd-current-price">@Model.Price.ToString("N0")đ</div>
+                <div class="tgdd-old-price">@oldPrice.ToString("N0")đ</div>
+                <span>-@discount%</span>
+            </div>
+
+            <div class="tgdd-promo-card">
+                <h2>Khuyến mãi</h2>
+                <ul>
+                    <li>Giảm thêm khi thanh toán chuyển khoản hoặc MoMo.</li>
+                    <li>Miễn phí giao hàng cho đơn từ 300K.</li>
+                    <li>Trợ giá khi tham gia chương trình thu cũ lên đời.</li>
+                    <li>Ưu đãi phụ kiện khi mua kèm cùng sản phẩm.</li>
+                </ul>
+            </div>
+
+            <div class="tgdd-action-stack">
+                <form asp-controller="Cart" asp-action="BuyNow" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    @if (Model.Stock > 0)
+                    {
+                        <button type="submit" class="tgdd-buy-now">MUA NGAY</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="tgdd-buy-now" disabled>HẾT HÀNG</button>
+                    }
+                </form>
+
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    @if (Model.Stock > 0)
+                    {
+                        <button type="submit" class="tgdd-add-cart">🛒 Thêm vào giỏ hàng</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="tgdd-add-cart" disabled>Không thể thêm vào giỏ</button>
+                    }
+                </form>
+                <div class="d-flex gap-2">
+                    <form asp-controller="Compare" asp-action="Add" method="post" class="flex-fill">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button type="submit" class="btn btn-outline-secondary w-100">⚖️ So sánh</button>
+                    </form>
+                    <form asp-controller="Wishlist" asp-action="Add" method="post" class="flex-fill">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button type="submit" class="btn btn-outline-danger w-100">♡ Yêu thích</button>
+                    </form>
+                </div>
+            </div>
+
+            <a asp-controller="TradeIn" asp-action="Index" asp-route-targetProductId="@Model.Id" class="tgdd-trade-link">♻️ Thu cũ đổi mới - trợ giá lên đời máy này</a>
+        </aside>
+    </div>
+</section>
+
+<section id="dac-diem" class="tgdd-feature-section">
+    <div class="tgdd-section-card">
+        <h2>Đặc điểm nổi bật của @Model.Name</h2>
+        <div class="tgdd-highlight-grid">
+            <div><span>🔋</span><b>Pin dùng cả ngày</b><p>Tối ưu cho học tập, làm việc và giải trí liên tục.</p></div>
+            <div><span>📷</span><b>Camera AI</b><p>Chụp ảnh rõ nét, cân bằng ánh sáng tốt trong nhiều điều kiện.</p></div>
+            <div><span>⚡</span><b>Hiệu năng ổn định</b><p>Xử lý mượt các tác vụ phổ biến và đa nhiệm hằng ngày.</p></div>
+            <div><span>🛡️</span><b>Bảo hành rõ ràng</b><p>Sản phẩm chính hãng, hỗ trợ kỹ thuật tận nơi.</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="thong-so" class="tgdd-detail-content-grid">
+    <div class="tgdd-section-card">
+        <h2>Thông số kỹ thuật</h2>
+        <div class="tgdd-spec-table">
+            <div><span>Mã sản phẩm</span><b>@Model.ProductCode</b></div>
+            <div><span>Thương hiệu</span><b>@Model.Brand</b></div>
+            <div><span>Danh mục</span><b>@(Model.Category?.Name ?? "Điện thoại")</b></div>
+            <div><span>Tồn kho</span><b>@(Model.Stock > 0 ? $"Còn {Model.Stock}" : "Hết hàng")</b></div>
+            <div><span>RAM</span><b>@(string.IsNullOrWhiteSpace(Model.Ram) ? "Đang cập nhật" : Model.Ram)</b></div>
+            <div><span>Bộ nhớ</span><b>@(string.IsNullOrWhiteSpace(Model.Storage) ? "Đang cập nhật" : Model.Storage)</b></div>
+            <div><span>Màu sắc</span><b>@(string.IsNullOrWhiteSpace(Model.Color) ? "Đang cập nhật" : Model.Color)</b></div>
+            <div><span>Màn hình</span><b>@(string.IsNullOrWhiteSpace(Model.Screen) ? "Đang cập nhật" : Model.Screen)</b></div>
+            <div><span>Hệ điều hành</span><b>@(string.IsNullOrWhiteSpace(Model.OperatingSystem) ? "Đang cập nhật" : Model.OperatingSystem)</b></div>
+            <div><span>Camera</span><b>@(string.IsNullOrWhiteSpace(Model.Camera) ? "Đang cập nhật" : Model.Camera)</b></div>
+            <div><span>Chip</span><b>@(string.IsNullOrWhiteSpace(Model.Chip) ? "Đang cập nhật" : Model.Chip)</b></div>
+            <div><span>Pin, sạc</span><b>@(string.IsNullOrWhiteSpace(Model.Battery) ? "Đang cập nhật" : Model.Battery)</b></div>
+        </div>
+    </div>
+
+    <aside class="tgdd-section-card tgdd-news-card">
+        <h2>Tin công nghệ</h2>
+        @if (latestPosts.Any())
+        {
+            foreach (var post in latestPosts)
+            {
+                <a asp-controller="Blog" asp-action="Details" asp-route-slug="@post.Slug" class="detail-news-mini">
+                    <img src="@post.ThumbnailUrl" alt="@post.Title" />
+                    <span>@post.Title</span>
+                </a>
+            }
+        }
+        else
+        {
+            <p class="text-muted mb-0">Chưa có bài viết mới.</p>
+        }
+    </aside>
+</section>
+
+<section id="mua-kem" class="tgdd-section-card tgdd-accessory-section">
+    <div class="tgdd-section-head">
+        <div>
+            <h2>Mua kèm phụ kiện giá tốt</h2>
+            <p>Chọn phụ kiện đi kèm rồi bấm thêm combo vào giỏ. Đây là phần đã vá để banner “Mua kèm phụ kiện” có chức năng thật.</p>
+        </div>
+        <span>Giảm gợi ý 15%</span>
+    </div>
+
+    @if (accessoryProducts.Any())
+    {
+        <form asp-controller="Cart" asp-action="AddBundle" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <div class="tgdd-accessory-grid">
+                @foreach (var accessory in accessoryProducts)
+                {
+                    var accessoryDiscountPrice = Math.Round((accessory.Price * 0.85m) / 1000m, 0) * 1000m;
+                    <label class="tgdd-accessory-card">
+                        <input type="checkbox" name="accessoryIds" value="@accessory.Id" />
+                        <img src="@accessory.SafeImageUrl" alt="@accessory.Name" />
+                        <b>@accessory.Name</b>
+                        <span>@accessory.Price.ToString("N0")đ</span>
+                        <strong>Mua kèm còn @accessoryDiscountPrice.ToString("N0")đ</strong>
+                    </label>
+                }
+            </div>
+            <button type="submit" class="btn figma-btn-primary tgdd-bundle-btn">Thêm sản phẩm + phụ kiện đã chọn vào giỏ</button>
+        </form>
+    }
+    else
+    {
+        <div class="payment-empty-qr">Chưa có phụ kiện để mua kèm. Hãy thêm sản phẩm trong danh mục Phụ kiện ở trang admin.</div>
+    }
+</section>
+
+<section id="thu-cu" class="tgdd-section-card tgdd-tradein-mini">
+    <div>
+        <h2>Thu cũ đổi mới</h2>
+        <p>Khách có thể gửi máy cũ để hệ thống ước tính giá thu, sau đó dùng giá trị này để giảm số tiền khi mua máy mới.</p>
+        <ul>
+            <li>Nhập thông tin máy cũ, tình trạng màn hình, pin và phụ kiện.</li>
+            <li>Hệ thống tạo mã phiếu thu cũ để theo dõi.</li>
+            <li>Nhân viên liên hệ xác nhận và chốt giá thực tế.</li>
+        </ul>
+    </div>
+    <a asp-controller="TradeIn" asp-action="Index" asp-route-targetProductId="@Model.Id" class="btn figma-btn-primary">Định giá máy cũ ngay</a>
+</section>
+
+<section id="danh-gia" class="tgdd-section-card tgdd-review-article">
+    <h2>Bài viết đánh giá</h2>
+    <p>@Html.Raw(Html.Encode(descriptionText).Replace("\n", "<br />"))</p>
+    <p>Với mức giá @Model.Price.ToString("N0")đ, @Model.Name phù hợp với người dùng cần một thiết bị chính hãng, dễ bảo hành, có hỗ trợ thanh toán linh hoạt và có thể mua kèm phụ kiện cần thiết trong cùng đơn hàng.</p>
+</section>
+
+@if (relatedProducts.Any())
+{
+    <section class="related-section mt-4">
+        <div class="section-title-row">
+            <h2 class="section-title mb-0">Sản phẩm liên quan</h2>
+            <a asp-controller="Home" asp-action="Index" class="section-link">Xem tất cả</a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var product in relatedProducts)
+            {
+                var relatedOldPrice = GetOldPrice(product.Price);
+                var relatedDiscount = GetDiscountPercent(product.Price);
+
+                <div class="col-6 col-lg-3">
+                    <div class="store-product-card h-100">
+                        <div class="card-badge-row">
+                            <span class="badge-sale">Giảm @relatedDiscount%</span>
+                            <span class="badge-neutral">@(product.Stock > 0 ? "Còn hàng" : "Hết hàng")</span>
+                        </div>
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="card-image-link">
+                            <img src="@product.SafeImageUrl" alt="@product.Name" class="card-image" />
+                        </a>
+                        <div class="card-content">
+                            <div class="card-brand">@product.Brand</div>
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="card-title">@product.Name</a>
+                            <div class="price-line">
+                                <span class="current-price">@product.Price.ToString("N0")đ</span>
+                                <span class="old-price">@relatedOldPrice.ToString("N0")đ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const mainImage = document.getElementById('mainProductImage');
+            const thumbs = document.querySelectorAll('.tgdd-thumb-item');
+
+            thumbs.forEach(function (thumb) {
+                thumb.addEventListener('click', function () {
+                    if (mainImage) {
+                        mainImage.src = thumb.dataset.image;
+                    }
+
+                    thumbs.forEach(function (item) { item.classList.remove('active'); });
+                    thumb.classList.add('active');
+                });
+            });
+        });
+    </script>
+}

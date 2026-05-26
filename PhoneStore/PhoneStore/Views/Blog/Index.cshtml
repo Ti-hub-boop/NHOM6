@@ -1,0 +1,69 @@
+@model List<PhoneStore.Models.BlogPost>
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Blog/Index.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    ViewData["Title"] = "Tin công nghệ";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Tin công nghệ</h1>
+    </div>
+
+    @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+    <form method="get" asp-controller="Blog" asp-action="Index" class="row g-3 mb-4">
+        <div class="col-md-6">
+            @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Tìm bài viết công nghệ" />
+        </div>
+        <div class="col-md-auto">
+            @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+        </div>
+        <div class="col-md-auto">
+            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+            <a asp-controller="Blog" asp-action="Index" class="btn btn-outline-secondary">Làm mới</a>
+        </div>
+    </form>
+
+    <div class="row">
+        @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+        @if (Model.Any())
+        {
+            @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+            @foreach (var post in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                        <img src="@post.ThumbnailUrl" class="card-img-top" alt="@post.Title" style="height: 240px; object-fit: cover;" />
+                        <div class="card-body">
+                            <p class="text-muted mb-2">@post.PublishedAt.ToString("dd/MM/yyyy")</p>
+                            <h4 class="card-title">@post.Title</h4>
+                            <p class="card-text">@post.Summary</p>
+                            @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                            <a asp-controller="Blog" asp-action="Details" asp-route-slug="@post.Slug" class="btn btn-primary">
+                                Đọc tiếp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info">Chưa có bài viết nào.</div>
+            </div>
+        }
+    </div>
+</div>

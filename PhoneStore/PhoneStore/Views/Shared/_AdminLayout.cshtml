@@ -1,0 +1,245 @@
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Shared/_AdminLayout.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    var currentPath = Context.Request.Path.Value?.ToLower() ?? "";
+    var isDashboard = currentPath.Contains("/admin/dashboard");
+    var isCategoryList = currentPath.Contains("/admin/categorylist") || currentPath.Contains("/admin/createcategory") || currentPath.Contains("/admin/editcategory");
+    var isProductList = currentPath.Contains("/admin/productlist");
+    var isCreateProduct = currentPath.Contains("/admin/createproduct") || currentPath.Contains("/admin/editproduct");
+    var isOrderList = currentPath.Contains("/admin/orderlist") || currentPath.Contains("/admin/orderdetails");
+    var isPaymentSettings = currentPath.Contains("/admin/paymentsettings");
+    var isTradeInList = currentPath.Contains("/admin/tradeinlist");
+    var isUserList = currentPath.Contains("/admin/userlist") || currentPath.Contains("/admin/userdetails");
+    var isBlogList = currentPath.Contains("/admin/bloglist") || currentPath.Contains("/admin/createblog") || currentPath.Contains("/admin/editblog");
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin PhoneStore</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body {
+            background-color: #f5f7fb;
+            margin: 0;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #3f2b96 0%, #5a3ec8 100%);
+            color: #fff;
+            padding: 24px 18px;
+            flex-shrink: 0;
+        }
+
+        .admin-brand {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+            .admin-brand span {
+                font-size: 14px;
+                font-weight: 400;
+                opacity: 0.85;
+                display: block;
+            }
+
+        .admin-menu-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin: 22px 0 10px;
+        }
+
+        .admin-menu {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+            .admin-menu li {
+                margin-bottom: 8px;
+            }
+
+            .admin-menu a,
+            .admin-menu .menu-disabled {
+                display: block;
+                text-decoration: none;
+                color: #fff;
+                padding: 12px 14px;
+                border-radius: 12px;
+                transition: all 0.2s ease;
+            }
+
+                .admin-menu a:hover {
+                    background-color: rgba(255,255,255,0.15);
+                }
+
+                .admin-menu a.active {
+                    background-color: rgba(255,255,255,0.2);
+                    font-weight: 600;
+                }
+
+        .menu-disabled {
+            opacity: 0.55;
+            background-color: rgba(255,255,255,0.06);
+            cursor: default;
+        }
+
+        .admin-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .admin-topbar {
+            background: #fff;
+            border-bottom: 1px solid #e9ecef;
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .admin-topbar h5 {
+                margin: 0;
+                font-weight: 700;
+            }
+
+            .admin-topbar .top-actions a {
+                margin-left: 10px;
+            }
+
+        .admin-content {
+            padding: 28px;
+        }
+
+        @@media (max-width: 992px) {
+            .admin-wrapper {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+            }
+
+            .admin-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                PhoneStore
+                <span>Admin Panel</span>
+            </div>
+
+            <div class="admin-menu-title">Điều hướng</div>
+            <ul class="admin-menu">
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="Dashboard" class="@(isDashboard ? "active" : "")">
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="CategoryList" class="@(isCategoryList ? "active" : "")">
+                        Quản lý danh mục
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="ProductList" class="@(isProductList ? "active" : "")">
+                        Quản lý sản phẩm
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="CreateProduct" class="@(isCreateProduct ? "active" : "")">
+                        Thêm sản phẩm
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="OrderList" class="@(isOrderList ? "active" : "")">
+                        Quản lý đơn hàng
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="PaymentSettings" class="@(isPaymentSettings ? "active" : "")">
+                        Cấu hình thanh toán
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang chức năng quản lý phiếu thu cũ lên đời. *@
+                    <a asp-controller="Admin" asp-action="TradeInList" class="@(isTradeInList ? "active" : "")">
+                        Thu cũ lên đời
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="UserList" class="@(isUserList ? "active" : "")">
+                        Tài khoản người dùng
+                    </a>
+                </li>
+                <li>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="BlogList" class="@(isBlogList ? "active" : "")">
+                        Bài viết công nghệ
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <h5>@ViewData["Title"]</h5>
+                <div class="top-actions">
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        Xem trang người dùng
+                    </a>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-dark btn-sm">
+                        Về dashboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    @* Khối script dưới đây xử lý tương tác phía trình duyệt. *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* Khối script dưới đây xử lý tương tác phía trình duyệt. *@
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

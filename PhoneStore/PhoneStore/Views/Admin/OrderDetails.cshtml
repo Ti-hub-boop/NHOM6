@@ -1,0 +1,174 @@
+@model PhoneStore.Models.Order
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Admin/OrderDetails.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="mb-4">Thông tin đơn hàng</h4>
+
+                <p><strong>Mã đơn:</strong> @Model.OrderCode</p>
+                <p><strong>Khách hàng:</strong> @Model.CustomerName</p>
+                <p><strong>Số điện thoại:</strong> @Model.PhoneNumber</p>
+                <p><strong>Địa chỉ:</strong> @Model.Address</p>
+                <p><strong>Ghi chú:</strong> @Model.Note</p>
+                <p><strong>Phương thức thanh toán:</strong> @Model.PaymentMethod</p>
+                <p><strong>Trạng thái thanh toán:</strong> @Model.PaymentStatus</p>
+                <p><strong>Trạng thái đơn:</strong> @Model.Status</p>
+                <p><strong>Ngày tạo:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-0"><strong>Tổng tiền:</strong> @Model.TotalAmount.ToString("N0") VNĐ</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-body">
+                <h4 class="mb-4">Cập nhật trạng thái</h4>
+
+                @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+                <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Trạng thái đơn hàng</label>
+                        @* Danh sách chọn dưới đây giới hạn lựa chọn hợp lệ cho người dùng. *@
+                        <select name="status" class="form-select">
+                            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                            <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Confirmed</option>
+                            <option value="Shipping" selected="@(Model.Status == "Shipping")">Shipping</option>
+                            <option value="Completed" selected="@(Model.Status == "Completed")">Completed</option>
+                            <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Trạng thái thanh toán</label>
+                        @* Danh sách chọn dưới đây giới hạn lựa chọn hợp lệ cho người dùng. *@
+                        <select name="paymentStatus" class="form-select">
+                            <option value="Unpaid" selected="@(Model.PaymentStatus == "Unpaid")">Unpaid</option>
+                            <option value="Paid" selected="@(Model.PaymentStatus == "Paid")">Paid</option>
+                        </select>
+                    </div>
+
+                    @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                    <button type="submit" class="btn btn-primary">
+                        Lưu cập nhật
+                    </button>
+                    @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                    <a asp-controller="Admin" asp-action="OrderList" class="btn btn-outline-secondary ms-2">
+                        Quay lại
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="mb-4">Sản phẩm trong đơn</h4>
+
+                <div class="table-responsive">
+                    @* Bảng dưới đây hiển thị dữ liệu theo hàng và cột. *@
+                    <table class="table table-bordered table-hover align-middle">
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <thead class="table-light">
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <tr>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>Ảnh</th>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>Mã SP</th>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>Tên sản phẩm</th>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>Số lượng</th>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>Đơn giá</th>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                        <tbody>
+                            @* Điều kiện dưới đây quyết định có hiển thị khối giao diện này hay không. *@
+                            @if (Model.OrderItems.Any())
+                            {
+                                @* Vòng lặp dưới đây duyệt danh sách dữ liệu để render từng phần tử. *@
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                    <tr>
+                                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                        <td>
+                                            @* Thẻ ảnh dưới đây hiển thị hình ảnh từ đường dẫn dữ liệu. *@
+                                            <img src="@item.ProductImageUrl" alt="@item.ProductName" style="width: 70px; height: 70px; object-fit: cover;" />
+                                        </td>
+                                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                        <td>@item.ProductCode</td>
+                                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                        <td>@item.ProductName</td>
+                                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                        <td>@item.Quantity</td>
+                                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                        <td>@item.UnitPrice.ToString("N0") VNĐ</td>
+                                        @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                        <td>@((item.UnitPrice * item.Quantity).ToString("N0")) VNĐ</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <tr>
+                                    @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                    <td colspan="6" class="text-center">Không có sản phẩm trong đơn.</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                            <tr>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th colspan="5" class="text-end">Tổng cộng</th>
+                                @* Dòng HTML dưới đây tạo cấu trúc hàng/cột của bảng dữ liệu. *@
+                                <th>@Model.TotalAmount.ToString("N0") VNĐ</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

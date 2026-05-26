@@ -1,0 +1,170 @@
+@model PhoneStore.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    var flashProducts = Model.FlashSaleProducts.Any() ? Model.FlashSaleProducts.Take(4).ToList() : Model.Products.Take(4).ToList();
+}
+
+<div class="figma-homepage">
+    <section class="figma-hero-block figma-container">
+        <div class="figma-hero-grid">
+            <div class="figma-hero-main">
+                <div class="figma-hero-copy">
+                    <span class="figma-hero-tag">PHONE STORE 2026</span>
+                    <h1>Điện thoại chính hãng<br /><span>Giá tốt hôm nay</span></h1>
+                    <p>Chọn máy theo thương hiệu, RAM, bộ nhớ, màu sắc và tầm giá.</p>
+                    <div class="figma-hero-actions">
+                        <a asp-controller="Home" asp-action="Index" asp-route-sort="newest" class="figma-hero-btn primary">Máy mới</a>
+                        <a asp-controller="Home" asp-action="Index" asp-route-sort="sale" class="figma-hero-btn outline">Đang sale</a>
+                        <a asp-controller="TradeIn" asp-action="Index" class="figma-hero-btn glass">Thu cũ đổi mới</a>
+                    </div>
+                    <div class="figma-hero-badges">
+                        <span>✅ Chính hãng</span>
+                        <span>🚚 Giao nhanh 2H</span>
+                        <span>💳 Trả góp 0%</span>
+                    </div>
+                </div>
+                <div class="figma-phone-watermark">📱</div>
+            </div>
+
+            <div class="figma-mini-banners">
+                <a asp-controller="Home" asp-action="Index" asp-route-sort="sale" class="figma-mini-banner red"><div><strong>Deal hot hôm nay</strong><span>Sản phẩm đang giảm giá</span></div><b>🔥</b></a>
+                <a asp-controller="TradeIn" asp-action="Index" class="figma-mini-banner blue"><div><strong>Thu cũ lên đời</strong><span>Định giá máy cũ nhanh</span></div><b>♻️</b></a>
+                <a asp-controller="Compare" asp-action="Index" class="figma-mini-banner dark"><div><strong>So sánh máy</strong><span>Chọn tối đa 3 sản phẩm</span></div><b>⚖️</b></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="figma-benefit-section figma-container">
+        <div class="figma-benefit-grid">
+            <div class="figma-benefit-card"><span>🚚</span><div><b>Giao nhanh 2H</b><small>Miễn phí từ 300K</small></div></div>
+            <div class="figma-benefit-card"><span>🛡️</span><div><b>Hàng chính hãng</b><small>Bảo hành minh bạch</small></div></div>
+            <div class="figma-benefit-card"><span>💳</span><div><b>Trả góp 0%</b><small>Duyệt hồ sơ nhanh</small></div></div>
+            <div class="figma-benefit-card"><span>♻️</span><div><b>Thu cũ đổi mới</b><small>Trợ giá lên đời</small></div></div>
+        </div>
+    </section>
+
+    <section class="figma-deal-section figma-container">
+        <div class="figma-deal-box">
+            <div class="figma-deal-head"><div><h2>DEAL HOT HÔM NAY 🔥</h2><p>Nhanh tay kẻo hết hàng.</p></div></div>
+            <div class="figma-deal-grid">
+                @foreach (var product in flashProducts)
+                {
+                    <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="figma-deal-card">
+                        <img src="@product.SafeImageUrl" alt="@product.Name" />
+                        <strong>@product.Name</strong>
+                        <span>@product.Price.ToString("N0")đ</span>
+                        @if (product.DiscountPercent > 0) { <em>-@product.DiscountPercent%</em> }
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="figma-brand-section figma-container">
+        <div class="figma-white-card">
+            <div class="figma-section-head"><h2>Chọn theo thương hiệu</h2><a asp-controller="Home" asp-action="Index">Xem tất cả</a></div>
+            <div class="figma-brand-row">
+                <a asp-controller="Home" asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-sort="@Model.Sort" class="figma-brand-tile @(string.IsNullOrWhiteSpace(Model.Brand) ? "active" : "")"><span>All</span><b>Tất cả</b></a>
+                @foreach (var brand in Model.Brands)
+                {
+                    <a asp-controller="Home" asp-action="Index" asp-route-brand="@brand" asp-route-keyword="@Model.Keyword" asp-route-categoryId="@Model.CategoryId" asp-route-ram="@Model.Ram" asp-route-storage="@Model.Storage" asp-route-color="@Model.Color" asp-route-sort="@Model.Sort" class="figma-brand-tile @(string.Equals(Model.Brand, brand, StringComparison.OrdinalIgnoreCase) ? "active" : "")"><span>@brand.Substring(0, 1).ToUpper()</span><b>@brand</b></a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="figma-filter-bar">
+        <div class="figma-container figma-filter-inner figma-filter-panel">
+            <form method="get" asp-controller="Home" asp-action="Index" class="row g-2 w-100 align-items-end">
+                <div class="col-lg-2 col-md-4"><label class="small text-muted">Từ khóa</label><input name="keyword" value="@Model.Keyword" class="form-control" placeholder="iPhone, Samsung..." /></div>
+                <div class="col-lg-2 col-md-4"><label class="small text-muted">Danh mục</label><select name="categoryId" class="form-select"><option value="">Tất cả</option>@foreach (var c in Model.Categories){<option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>}</select></div>
+                <div class="col-lg-1 col-md-4"><label class="small text-muted">RAM</label><select name="ram" class="form-select"><option value="">Tất cả</option>@foreach (var x in Model.Rams){<option value="@x" selected="@(Model.Ram == x)">@x</option>}</select></div>
+                <div class="col-lg-2 col-md-4"><label class="small text-muted">Bộ nhớ</label><select name="storage" class="form-select"><option value="">Tất cả</option>@foreach (var x in Model.Storages){<option value="@x" selected="@(Model.Storage == x)">@x</option>}</select></div>
+                <div class="col-lg-1 col-md-4"><label class="small text-muted">Màu</label><select name="color" class="form-select"><option value="">Tất cả</option>@foreach (var x in Model.Colors){<option value="@x" selected="@(Model.Color == x)">@x</option>}</select></div>
+                <div class="col-lg-1 col-md-4"><label class="small text-muted">Từ giá</label><input name="minPrice" value="@Model.MinPrice" class="form-control" /></div>
+                <div class="col-lg-1 col-md-4"><label class="small text-muted">Đến giá</label><input name="maxPrice" value="@Model.MaxPrice" class="form-control" /></div>
+                <div class="col-lg-1 col-md-4"><label class="small text-muted">Sắp xếp</label><select name="sort" class="form-select"><option value="popular" selected="@(Model.Sort == "popular")">Nổi bật</option><option value="newest" selected="@(Model.Sort == "newest")">Mới nhất</option><option value="price-asc" selected="@(Model.Sort == "price-asc")">Giá tăng</option><option value="price-desc" selected="@(Model.Sort == "price-desc")">Giá giảm</option><option value="sale" selected="@(Model.Sort == "sale")">Sale</option></select></div>
+                <div class="col-lg-1 col-md-4"><button class="btn btn-primary w-100" type="submit">Lọc</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="figma-product-section figma-container">
+        <div class="figma-product-heading">
+            <div><span class="figma-section-kicker">Gợi ý mua sắm</span><h2>Sản phẩm nổi bật (@Model.TotalItems)</h2><p>Card có đủ Mua ngay, Chi tiết, So sánh và Yêu thích.</p></div>
+            <a asp-controller="Compare" asp-action="Index" class="figma-heading-link">⚖️ Xem so sánh</a>
+        </div>
+        <div class="figma-product-grid">
+            @if (Model.Products.Any())
+            {
+                foreach (var product in Model.Products)
+                {
+                    <div class="figma-product-card">
+                        <span class="figma-card-badge">@(product.Stock <= 0 ? "HẾT HÀNG" : product.IsFlashSale ? "FLASH SALE" : product.DiscountPercent > 0 ? "SALE" : "HOT")</span>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Wishlist" asp-action="Add" method="post" class="figma-heart-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                <button class="figma-heart" type="submit" title="Yêu thích">♡</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="figma-heart" title="Đăng nhập để yêu thích">♡</a>
+                        }
+
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="figma-product-image"><img src="@product.SafeImageUrl" alt="@product.Name" /></a>
+                        <div class="figma-product-body">
+                            <span class="figma-brand-chip">@product.Brand</span>
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="figma-product-name">@product.Name</a>
+                            <div class="figma-price-row"><strong>@product.Price.ToString("N0")đ</strong>@if(product.DiscountPercent > 0){<em>-@product.DiscountPercent%</em>}</div>
+                            @if (product.DisplayOriginalPrice > product.Price) { <del>@product.DisplayOriginalPrice.ToString("N0")đ</del> }
+                            <div class="figma-specs"><span>⚡ @(string.IsNullOrWhiteSpace(product.Ram) ? "RAM cập nhật" : product.Ram)</span><span>💾 @(string.IsNullOrWhiteSpace(product.Storage) ? product.ProductCode : product.Storage)</span><span>🎨 @(string.IsNullOrWhiteSpace(product.Color) ? "Màu cập nhật" : product.Color)</span><span>🔋 Kho @product.Stock</span></div>
+                            <p class="figma-installment">Trả góp từ @((product.Price / 12).ToString("N0"))đ/tháng</p>
+                            <div class="figma-card-actions figma-card-actions-fixed">
+                                <form asp-controller="Cart" asp-action="BuyNow" method="post" class="figma-action-form">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="productId" value="@product.Id" /><input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="figma-buy-btn" @(product.Stock <= 0 ? "disabled" : "")>🛒 Mua ngay</button>
+                                </form>
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="figma-outline-btn figma-detail-btn">Chi tiết</a>
+                                <form asp-controller="Compare" asp-action="Add" method="post" class="figma-action-form">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="productId" value="@product.Id" /><input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                    <button type="submit" class="figma-outline-btn figma-compare-btn">So sánh</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">Không có sản phẩm phù hợp bộ lọc hiện tại.</div>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="figma-pagination">
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-controller="Home" asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-brand="@Model.Brand" asp-route-categoryId="@Model.CategoryId" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-ram="@Model.Ram" asp-route-storage="@Model.Storage" asp-route-color="@Model.Color" asp-route-sort="@Model.Sort" asp-route-page="@i" class="@(Model.Page == i ? "active" : "")">@i</a>
+                }
+            </nav>
+        }
+    </section>
+
+    @if (Model.FeaturedPosts.Any())
+    {
+        <section class="figma-container figma-blog-strip">
+            <div class="figma-section-head"><h2>Tin công nghệ mới</h2><a asp-controller="Blog" asp-action="Index">Xem thêm</a></div>
+            <div class="row g-3">
+                @foreach (var post in Model.FeaturedPosts)
+                {
+                    <div class="col-md-4"><a asp-controller="Blog" asp-action="Details" asp-route-slug="@post.Slug" class="figma-blog-card"><img src="@post.ThumbnailUrl" alt="@post.Title" /><strong>@post.Title</strong></a></div>
+                }
+            </div>
+        </section>
+    }
+</div>

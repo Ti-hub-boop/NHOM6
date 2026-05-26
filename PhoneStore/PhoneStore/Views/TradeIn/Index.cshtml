@@ -1,0 +1,166 @@
+@model PhoneStore.ViewModels.TradeInViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/TradeIn/Index.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : Giao diện form thu cũ lên đời, giúp khách nhập máy cũ và nhận giá dự kiến.
+   Cách hoạt động  : Controller truyền TradeInViewModel sang View; khách nhập form; POST gửi về TradeInController để tính giá và lưu phiếu.
+   ========================================================= *@
+
+@{
+    ViewData["Title"] = "Thu cũ lên đời";
+}
+
+<div class="store-breadcrumb mb-3">
+    <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a>
+    <span class="mx-2 text-muted">/</span>
+    <span class="fw-semibold">Thu cũ lên đời</span>
+</div>
+
+<section class="tradein-hero">
+    <div>
+        <span class="tradein-kicker">♻️ PhoneStore Trade-in</span>
+        <h1>Thu cũ lên đời, trợ giá máy mới</h1>
+        <p>Nhập thông tin máy cũ để hệ thống ước tính giá thu. Sau khi gửi phiếu, nhân viên sẽ liên hệ kiểm tra máy thực tế và xác nhận giá cuối cùng.</p>
+        <div class="tradein-benefits">
+            <span>✓ Định giá nhanh</span>
+            <span>✓ Có mã phiếu theo dõi</span>
+            <span>✓ Trợ giá khi mua máy mới</span>
+        </div>
+    </div>
+    <div class="tradein-hero-card">
+        <b>Giá thu dự kiến</b>
+        <strong>@Model.EstimatedTradeInPrice.ToString("N0")đ</strong>
+        <span>Giá hiển thị là dự kiến, có thể thay đổi sau khi kiểm tra ngoại hình, màn hình, pin và phụ kiện.</span>
+    </div>
+</section>
+
+<div class="tradein-layout">
+    <form asp-controller="TradeIn" asp-action="Index" method="post" class="tradein-form-card">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <input asp-for="TargetProductId" type="hidden" />
+        <input asp-for="TargetProductName" type="hidden" />
+        <input asp-for="TargetProductPrice" type="hidden" />
+
+        @if (!string.IsNullOrWhiteSpace(Model.TargetProductName))
+        {
+            <div class="tradein-target-box">
+                <span>Máy muốn lên đời</span>
+                <b>@Model.TargetProductName</b>
+                <strong>@Model.TargetProductPrice.ToString("N0")đ</strong>
+            </div>
+        }
+
+        <section class="checkout-section">
+            <h2>👤 Thông tin khách hàng</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="CustomerName" class="form-label">Họ tên</label>
+                    <input asp-for="CustomerName" class="form-control figma-input" placeholder="Nhập họ tên" />
+                    <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label">Số điện thoại</label>
+                    <input asp-for="PhoneNumber" class="form-control figma-input" placeholder="09xxxxxxxx" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="checkout-section">
+            <h2>📱 Thông tin máy cũ</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="OldDeviceName" class="form-label">Tên máy cũ</label>
+                    <input asp-for="OldDeviceName" class="form-control figma-input" placeholder="Ví dụ: iPhone 12 Pro Max" />
+                    <span asp-validation-for="OldDeviceName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Brand" class="form-label">Hãng</label>
+                    <input asp-for="Brand" class="form-control figma-input" placeholder="Apple, Samsung..." />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Storage" class="form-label">Bộ nhớ</label>
+                    <input asp-for="Storage" class="form-control figma-input" placeholder="128GB" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="OriginalPurchasePrice" class="form-label">Giá mua ban đầu hoặc giá thị trường ước tính</label>
+                    <input asp-for="OriginalPurchasePrice" class="form-control figma-input" placeholder="Ví dụ: 15000000" />
+                    <span asp-validation-for="OriginalPurchasePrice" class="text-danger small"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="checkout-section">
+            <h2>🧪 Tình trạng máy</h2>
+            <div class="tradein-condition-grid">
+                <label class="tradein-radio-card">
+                    <input asp-for="Condition" type="radio" value="Excellent" />
+                    <b>Như mới</b>
+                    <span>Ít trầy, hoạt động tốt</span>
+                </label>
+                <label class="tradein-radio-card">
+                    <input asp-for="Condition" type="radio" value="Good" />
+                    <b>Tốt</b>
+                    <span>Có dấu dùng nhẹ</span>
+                </label>
+                <label class="tradein-radio-card">
+                    <input asp-for="Condition" type="radio" value="Scratched" />
+                    <b>Trầy xước</b>
+                    <span>Ngoại hình xuống cấp</span>
+                </label>
+                <label class="tradein-radio-card">
+                    <input asp-for="Condition" type="radio" value="Broken" />
+                    <b>Cần sửa</b>
+                    <span>Có lỗi phần cứng</span>
+                </label>
+            </div>
+            <span asp-validation-for="Condition" class="text-danger small"></span>
+
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <label asp-for="ScreenStatus" class="form-label">Màn hình</label>
+                    <select asp-for="ScreenStatus" class="form-select figma-input">
+                        <option value="Normal">Bình thường</option>
+                        <option value="Scratched">Trầy nhẹ</option>
+                        <option value="Broken">Nứt/vỡ/lỗi hiển thị</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="BatteryStatus" class="form-label">Pin</label>
+                    <select asp-for="BatteryStatus" class="form-select figma-input">
+                        <option value="Normal">Pin ổn</option>
+                        <option value="Weak">Pin yếu / chai pin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tradein-checks">
+                <label><input asp-for="HasOriginalBox" /> Còn hộp</label>
+                <label><input asp-for="HasCharger" /> Còn sạc/cáp</label>
+            </div>
+        </section>
+
+        <section class="checkout-section mb-0">
+            <h2>📝 Ghi chú</h2>
+            <textarea asp-for="Note" class="form-control figma-input" rows="3" placeholder="Mô tả thêm tình trạng máy nếu cần"></textarea>
+        </section>
+
+        <button type="submit" class="btn figma-btn-primary tradein-submit-btn">Gửi yêu cầu định giá</button>
+    </form>
+
+    <aside class="tradein-guide-card">
+        <h2>Quy trình hoạt động</h2>
+        <div class="tradein-step"><span>1</span><div><b>Nhập thông tin máy cũ</b><p>Khách mô tả model, tình trạng, màn hình, pin và phụ kiện.</p></div></div>
+        <div class="tradein-step"><span>2</span><div><b>Hệ thống ước tính giá</b><p>Giá dự kiến được tính theo tình trạng máy và giá tham chiếu.</p></div></div>
+        <div class="tradein-step"><span>3</span><div><b>Nhân viên xác nhận</b><p>Admin/nhân viên kiểm tra máy thực tế rồi chốt giá thu cũ.</p></div></div>
+        <div class="tradein-step"><span>4</span><div><b>Lên đời máy mới</b><p>Giá thu cũ được dùng để giảm số tiền cần thanh toán cho máy mới.</p></div></div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

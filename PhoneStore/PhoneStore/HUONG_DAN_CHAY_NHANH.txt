@@ -1,0 +1,19 @@
+HUONG DAN CHAY NHANH
+
+1. Mo file PhoneStore.sln trong Visual Studio.
+2. Kiem tra appsettings.json:
+   Server=(localdb)\\mssqllocaldb;Database=PhoneStoreDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True
+3. Mo Package Manager Console, chay:
+   Update-Database
+4. Bam Ctrl + F5 de chay web.
+
+CAC PHAN DA SUA:
+- Views/Shared/_Layout.cshtml
+- Views/Home/Index.cshtml
+- Views/Home/Details.cshtml
+- Views/Cart/Index.cshtml
+- Views/Cart/Checkout.cshtml
+- Views/Cart/OrderSuccess.cshtml
+- Controllers/CartController.cs
+- wwwroot/css/site.css
+- wwwroot/images/no-image.svg

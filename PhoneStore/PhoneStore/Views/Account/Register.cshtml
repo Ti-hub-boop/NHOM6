@@ -1,0 +1,289 @@
+@model PhoneStore.ViewModels.RegisterViewModel
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/Account/Register.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : View này hiển thị giao diện tương ứng, nhận dữ liệu từ Controller và gửi form/nút thao tác ngược về Controller.
+   Cách hoạt động  : Controller truyền Model/ViewBag/TempData sang View; Razor trộn dữ liệu C# vào HTML; form/nút/link sẽ gửi request ngược về Controller.
+   Lưu ý kỹ thuật  : Nếu có @model thì @model phải nằm ở dòng đầu tiên để tránh lỗi Razor.
+   ========================================================= *@
+
+@* Khối Razor dưới đây cấu hình Layout, tiêu đề hoặc biến phụ trước khi render HTML. *@
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<style>
+    .register-page-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .register-grid {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 1.5rem;
+    }
+
+    .register-side-box,
+    .register-form-box {
+        background: #fff;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+    }
+
+    .register-side-box {
+        background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 52%, #fb7185 100%);
+        color: #fff;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .register-side-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .register-side-title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.08;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        letter-spacing: -0.03em;
+    }
+
+    .register-side-desc {
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 1.02rem;
+        line-height: 1.75;
+        margin-bottom: 0;
+    }
+
+    .register-benefit-grid {
+        display: grid;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+    }
+
+    .register-benefit-item {
+        padding: 1rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .register-benefit-title {
+        font-weight: 900;
+        margin-bottom: 0.35rem;
+    }
+
+    .register-benefit-desc {
+        color: rgba(255, 255, 255, 0.84);
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .register-form-box {
+        padding: 2rem;
+    }
+
+    .register-form-head {
+        margin-bottom: 1.5rem;
+    }
+
+    .register-form-title {
+        font-size: 2rem;
+        font-weight: 900;
+        color: #111827;
+        margin-bottom: 0.5rem;
+    }
+
+    .register-form-desc {
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    .register-form-wrap .form-label {
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 0.5rem;
+    }
+
+    .register-form-wrap .form-control {
+        min-height: 50px;
+        border-radius: 16px;
+        border: 1px solid #dbe2ea;
+        padding: 0 1rem;
+    }
+
+    .register-submit-btn {
+        min-height: 52px;
+        border-radius: 16px;
+        font-weight: 900;
+    }
+
+    .register-alt-box {
+        margin-top: 1.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #eef2f7;
+        text-align: center;
+        color: #6b7280;
+    }
+
+        .register-alt-box a {
+            text-decoration: none;
+            font-weight: 900;
+            color: #111827;
+        }
+
+            .register-alt-box a:hover {
+                color: #dc2626;
+            }
+
+    @@media (max-width: 991.98px) {
+        .register-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .register-side-box,
+        .register-form-box {
+            border-radius: 20px;
+            padding: 1.25rem;
+        }
+
+        .register-form-title {
+            font-size: 1.7rem;
+        }
+    }
+</style>
+
+<div class="register-page-shell">
+    <div class="store-breadcrumb">
+        @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+        <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="fw-semibold">Đăng ký</span>
+    </div>
+
+    <section class="register-grid">
+        <div class="register-side-box">
+            <div>
+                <span class="register-side-tag">Create Account</span>
+                <h1 class="register-side-title">Tạo tài khoản để bắt đầu mua sắm và quản lý đơn hàng</h1>
+                <p class="register-side-desc">
+                    Trang đăng ký được thiết kế lại theo cùng phong cách storefront:
+                    bố cục sạch, rõ khối, dễ nhập liệu và phù hợp flow demo dự án.
+                </p>
+            </div>
+
+            <div class="register-benefit-grid">
+                <div class="register-benefit-item">
+                    <div class="register-benefit-title">Theo dõi đơn hàng dễ hơn</div>
+                    <p class="register-benefit-desc">Xem đơn gần đây và trạng thái thanh toán trong dashboard.</p>
+                </div>
+
+                <div class="register-benefit-item">
+                    <div class="register-benefit-title">Trải nghiệm đồng bộ</div>
+                    <p class="register-benefit-desc">Từ trang chủ, chi tiết sản phẩm tới tài khoản đều cùng một style.</p>
+                </div>
+
+                <div class="register-benefit-item">
+                    <div class="register-benefit-title">Dễ mở rộng chức năng</div>
+                    <p class="register-benefit-desc">Có thể nối tiếp giỏ hàng, checkout, địa chỉ giao hàng và lịch sử mua.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="register-form-box">
+            <div class="register-form-head">
+                <h2 class="register-form-title">Đăng ký tài khoản</h2>
+                <p class="register-form-desc">Điền thông tin bên dưới để tạo tài khoản người dùng.</p>
+            </div>
+
+            @* Form dưới đây gom dữ liệu người dùng nhập và gửi về Controller xử lý. *@
+            <form asp-action="Register" method="post" novalidate class="register-form-wrap">
+                @Html.AntiForgeryToken()
+
+                @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label">Họ tên</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label">Số điện thoại</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="09xxxxxxxx" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Address" class="form-label">Địa chỉ</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="Address" class="form-control" placeholder="Số nhà, đường, quận..." />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label">Mật khẩu</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="Password" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                        @* Ô nhập dưới đây nhận dữ liệu từ người dùng hoặc hiển thị giá trị hiện tại. *@
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+                        @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                @* Nút dưới đây gửi form hoặc thực hiện thao tác giao diện. *@
+                <button type="submit" class="btn btn-dark w-100 mt-4 register-submit-btn">Tạo tài khoản</button>
+            </form>
+
+            <div class="register-alt-box">
+                Đã có tài khoản?
+                @* Liên kết dưới đây điều hướng sang trang/action khác. *@
+                <a asp-action="Login">Đăng nhập</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    @* Dòng dưới hiển thị thông báo kiểm tra dữ liệu nhập. *@
+    <partial name="_ValidationScriptsPartial" />
+}

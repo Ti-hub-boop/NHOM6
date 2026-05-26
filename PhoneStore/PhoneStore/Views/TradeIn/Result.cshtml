@@ -1,0 +1,36 @@
+@model PhoneStore.Models.TradeInRequest
+@* =========================================================
+   CHÚ THÍCH ĐẦU VIEW
+   File            : Views/TradeIn/Result.cshtml
+   Tầng xử lý      : View Razor - giao diện hiển thị dữ liệu
+   Người phụ trách : Kiên
+   Chức năng       : Hiển thị kết quả sau khi khách gửi phiếu thu cũ lên đời.
+   Cách hoạt động  : TradeInController đọc phiếu từ database và truyền sang View để khách xem mã phiếu, giá dự kiến và bước tiếp theo.
+   ========================================================= *@
+
+@{
+    ViewData["Title"] = "Kết quả thu cũ lên đời";
+}
+
+<div class="tradein-result-card">
+    <div class="tradein-result-icon">✅</div>
+    <h1>Đã nhận yêu cầu thu cũ lên đời</h1>
+    <p>Mã phiếu của bạn là <strong>@Model.RequestCode</strong>. Nhân viên sẽ liên hệ theo số điện thoại <strong>@Model.PhoneNumber</strong> để xác nhận tình trạng máy.</p>
+
+    <div class="tradein-result-grid">
+        <div><span>Khách hàng</span><b>@Model.CustomerName</b></div>
+        <div><span>Máy cũ</span><b>@Model.OldDeviceName</b></div>
+        <div><span>Tình trạng</span><b>@Model.Condition</b></div>
+        <div><span>Giá thu dự kiến</span><b class="text-danger">@Model.EstimatedTradeInPrice.ToString("N0")đ</b></div>
+        @if (!string.IsNullOrWhiteSpace(Model.TargetProductName))
+        {
+            <div><span>Máy muốn lên đời</span><b>@Model.TargetProductName</b></div>
+        }
+        <div><span>Trạng thái</span><b>@Model.Status</b></div>
+    </div>
+
+    <div class="tradein-result-actions">
+        <a asp-controller="Home" asp-action="Index" class="btn figma-btn-primary">Tiếp tục xem sản phẩm</a>
+        <a asp-controller="TradeIn" asp-action="Index" class="btn figma-btn-outline">Gửi phiếu khác</a>
+    </div>
+</div>
